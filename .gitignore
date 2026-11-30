@@ -24,6 +24,8 @@ sdl2/sdl2-config.cmake
 sdl2/sdl2.pc
 sdl2/test/configure
 sdl2/test/configure~
+sdl2/aclocal.m4
+sdl2/autom4te.cache
 alsa/libasound.so.2
 
 common/libcommon.so
