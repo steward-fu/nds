@@ -1,4 +1,4 @@
-ARM GAS  /tmp/ccN6bm41.s 			page 1
+ARM GAS  /tmp/ccOALBP7.s 			page 1
 
 
    1              	# 0 "bios_common.S"
@@ -58,7 +58,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
   51              	
   52              	boot_handler:
   53              	 0:
-ARM GAS  /tmp/ccN6bm41.s 			page 2
+ARM GAS  /tmp/ccOALBP7.s 			page 2
 
 
   54 1078 FEFFFFEA 	  b 0b
@@ -118,7 +118,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  108 10e8 50130000 	  .word swi_get_crc16
  109 10ec F0130000 	  .word swi_is_debugger
  110 10f0 F8130000 	  .word swi_bit_unpack
-ARM GAS  /tmp/ccN6bm41.s 			page 3
+ARM GAS  /tmp/ccOALBP7.s 			page 3
 
 
  111 10f4 8C140000 	  .word swi_lz77_decompress_wram
@@ -178,7 +178,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  165 115c 010050E2 	  subs r0, r0, #1
  166 1160 FDFFFFCA 	  bgt 0b
  167              	
-ARM GAS  /tmp/ccN6bm41.s 			page 4
+ARM GAS  /tmp/ccOALBP7.s 			page 4
 
 
  168 1164 F0FFFFEA 	  b swi_complete
@@ -238,7 +238,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  222              	
  223              	swi_interrupt_check_first:
  224              	
-ARM GAS  /tmp/ccN6bm41.s 			page 5
+ARM GAS  /tmp/ccOALBP7.s 			page 5
 
 
  225 11b0 ECFFFFEB 	  bl interrupt_check
@@ -298,7 +298,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  279              	
  280              	 1:
  281 1214 010050E1 	  cmp r0, r1
-ARM GAS  /tmp/ccN6bm41.s 			page 6
+ARM GAS  /tmp/ccOALBP7.s 			page 6
 
 
  282 1218 01004020 	  subcs r0, r0, r1
@@ -358,7 +358,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  336 129c 043090E4 	  ldr r3, [ r0 ], #4
  337 12a0 01C05CE2 	  subs r12, r12, #1
  338 12a4 043081E4 	  str r3, [ r1 ], #4
-ARM GAS  /tmp/ccN6bm41.s 			page 7
+ARM GAS  /tmp/ccOALBP7.s 			page 7
 
 
  339 12a8 FBFFFF1A 	  bne 0b
@@ -418,7 +418,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  393 1320 2111B0E1 	  movs r1, r1, lsr #2
  394 1324 F8FFFF1A 	  bne 0b
  395              	
-ARM GAS  /tmp/ccN6bm41.s 			page 8
+ARM GAS  /tmp/ccOALBP7.s 			page 8
 
 
  396 1328 0200A0E1 	  mov r0, r2
@@ -478,7 +478,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  428              	
  429              	
  430              	swi_is_debugger:
-ARM GAS  /tmp/ccN6bm41.s 			page 9
+ARM GAS  /tmp/ccOALBP7.s 			page 9
 
 
  431 13f0 0000A0E3 	  mov r0, #0
@@ -538,7 +538,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  485 1478 0080A003 	  moveq r8, #0
  486              	
  487 147c 013053E2 	  subs r3, r3, #1
-ARM GAS  /tmp/ccN6bm41.s 			page 10
+ARM GAS  /tmp/ccOALBP7.s 			page 10
 
 
  488 1480 EFFFFF1A 	  bne 0b
@@ -598,7 +598,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  542 14fc 8330B0E1 	  movs r3, r3, lsl #1
  543 1500 E6FFFF5A 	  bpl 1b
  544 1504 E3FFFFEA 	  b 0b
-ARM GAS  /tmp/ccN6bm41.s 			page 11
+ARM GAS  /tmp/ccOALBP7.s 			page 11
 
 
  545              	
@@ -658,7 +658,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  599              	 2:
  600 1584 010011E3 	  tst r1, #1
  601 1588 0150D004 	  ldreqb r5, [ r0 ], #1
-ARM GAS  /tmp/ccN6bm41.s 			page 12
+ARM GAS  /tmp/ccOALBP7.s 			page 12
 
 
  602 158c 0140D014 	  ldrneb r4, [ r0 ], #1
@@ -718,7 +718,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  656 1608 F9FFFF1A 	  bne 2b
  657              	
  658 160c EBFFFFEA 	  b 0b
-ARM GAS  /tmp/ccN6bm41.s 			page 13
+ARM GAS  /tmp/ccOALBP7.s 			page 13
 
 
  659              	# 875 "bios_common.S"
@@ -778,7 +778,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  680      22055F05 
  681 16d0 9B05D805 	  .hword 0x059B, 0x05D8, 0x0614, 0x0651, 0x068D, 0x06CA, 0x0707, 0x0743
  681      14065106 
-ARM GAS  /tmp/ccN6bm41.s 			page 14
+ARM GAS  /tmp/ccOALBP7.s 			page 14
 
 
  681      8D06CA06 
@@ -838,7 +838,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  695 17b0 6F21B221 	  .hword 0x216F, 0x21B2, 0x21F5, 0x2238, 0x227B, 0x22BE, 0x2301, 0x2344
  695      F5213822 
  695      7B22BE22 
-ARM GAS  /tmp/ccN6bm41.s 			page 15
+ARM GAS  /tmp/ccOALBP7.s 			page 15
 
 
  695      01234423 
@@ -898,7 +898,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  709      CC401641 
  709      6141AB41 
  709      F5414042 
-ARM GAS  /tmp/ccN6bm41.s 			page 16
+ARM GAS  /tmp/ccOALBP7.s 			page 16
 
 
  710 18a0 8A42D542 	  .hword 0x428A, 0x42D5, 0x431F, 0x436A, 0x43B5, 0x4400, 0x444B, 0x4495
@@ -958,7 +958,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  723      9063E263 
  723      34648764 
  724 1980 D9642C65 	  .hword 0x64D9, 0x652C, 0x657E, 0x65D1, 0x6624, 0x6676, 0x66C9, 0x671C
-ARM GAS  /tmp/ccN6bm41.s 			page 17
+ARM GAS  /tmp/ccOALBP7.s 			page 17
 
 
  724      7E65D165 
@@ -1018,7 +1018,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  737      188A738A 
  738 1a60 CE8A2A8B 	  .hword 0x8ACE, 0x8B2A, 0x8B85, 0x8BE0, 0x8C3C, 0x8C97, 0x8CF3, 0x8D4F
  738      858BE08B 
-ARM GAS  /tmp/ccN6bm41.s 			page 18
+ARM GAS  /tmp/ccOALBP7.s 			page 18
 
 
  738      3C8C978C 
@@ -1078,7 +1078,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  752 1b40 CDB432B5 	  .hword 0xB4CD, 0xB532, 0xB597, 0xB5FC, 0xB662, 0xB6C7, 0xB72C, 0xB792
  752      97B5FCB5 
  752      62B6C7B6 
-ARM GAS  /tmp/ccN6bm41.s 			page 19
+ARM GAS  /tmp/ccOALBP7.s 			page 19
 
 
  752      2CB792B7 
@@ -1138,7 +1138,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  766      23E493E4 
  766      03E573E5 
  766      E3E554E6 
-ARM GAS  /tmp/ccN6bm41.s 			page 20
+ARM GAS  /tmp/ccOALBP7.s 			page 20
 
 
  767 1c30 C4E635E7 	  .hword 0xE6C4, 0xE735, 0xE7A5, 0xE816, 0xE887, 0xE8F8, 0xE969, 0xE9DA
@@ -1198,7 +1198,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  793 1cec 01010101 	  .byte 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01
  793      01010101 
  794 1cf4 01010101 	  .byte 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01
-ARM GAS  /tmp/ccN6bm41.s 			page 21
+ARM GAS  /tmp/ccOALBP7.s 			page 21
 
 
  794      01010101 
@@ -1258,7 +1258,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  821      0D0D0D0E 
  822 1dd4 0E0E0E0E 	  .byte 0x0E, 0x0E, 0x0E, 0x0E, 0x0E, 0x0E, 0x0F, 0x0F
  822      0E0E0F0F 
-ARM GAS  /tmp/ccN6bm41.s 			page 22
+ARM GAS  /tmp/ccOALBP7.s 			page 22
 
 
  823 1ddc 0F0F0F10 	  .byte 0x0F, 0x0F, 0x0F, 0x10, 0x10, 0x10, 0x10, 0x10
@@ -1318,7 +1318,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  850 1eb4 2D2E2E2F 	  .byte 0x2D, 0x2E, 0x2E, 0x2F, 0x2F, 0x30, 0x30, 0x31
  850      2F303031 
  851 1ebc 31323333 	  .byte 0x31, 0x32, 0x33, 0x33, 0x34, 0x34, 0x35, 0x36
-ARM GAS  /tmp/ccN6bm41.s 			page 23
+ARM GAS  /tmp/ccOALBP7.s 			page 23
 
 
  851      34343536 
@@ -1378,7 +1378,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  881              	swi_get_boot_procs:
  882 1f8c 2E00A0E3 	  mov r0, #0x2E
  883 1f90 3C10A0E3 	  mov r1, #0x3C
-ARM GAS  /tmp/ccN6bm41.s 			page 24
+ARM GAS  /tmp/ccOALBP7.s 			page 24
 
 
  884 1f94 FF20A0E3 	  mov r2, #0xFF
@@ -1438,7 +1438,7 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  938              	
  939              	 0:
  940 1fe8 042020E5 	  str r2, [ r0, #-4 ]!
-ARM GAS  /tmp/ccN6bm41.s 			page 25
+ARM GAS  /tmp/ccOALBP7.s 			page 25
 
 
  941 1fec 011051E2 	  subs r1, r1, #1
@@ -1481,74 +1481,74 @@ ARM GAS  /tmp/ccN6bm41.s 			page 1
  976      00000000 
  976      00000000 
  976      00000000 
-ARM GAS  /tmp/ccN6bm41.s 			page 26
+ARM GAS  /tmp/ccOALBP7.s 			page 26
 
 
 DEFINED SYMBOLS
-     /tmp/ccN6bm41.s:52     .text:00001078 boot_handler
-     /tmp/ccN6bm41.s:38     .text:00000000 $a
-     /tmp/ccN6bm41.s:57     .text:0000107c unhandled_exception
-     /tmp/ccN6bm41.s:61     .text:00001080 swi_handler
-     /tmp/ccN6bm41.s:905    .text:00001fb4 interrupt_handler
-     /tmp/ccN6bm41.s:47     .text:00000020 $d
-     /tmp/ccN6bm41.s:54     .text:00001078 $a
-     /tmp/ccN6bm41.s:94     .text:000010b0 $d
-     /tmp/ccN6bm41.s:932    .text:00001fdc swi_soft_reset
-     /tmp/ccN6bm41.s:126    .text:0000112c swi_invalid
-     /tmp/ccN6bm41.s:163    .text:0000115c swi_wait_by_loop
-     /tmp/ccN6bm41.s:199    .text:00001190 swi_interrupt_wait
-     /tmp/ccN6bm41.s:192    .text:00001188 swi_vblank_interrupt_wait
-     /tmp/ccN6bm41.s:152    .text:0000114c swi_halt
-     /tmp/ccN6bm41.s:235    .text:000011bc swi_stop
-     /tmp/ccN6bm41.s:244    .text:000011cc swi_sound_bias
-     /tmp/ccN6bm41.s:255    .text:000011e8 swi_divide
-     /tmp/ccN6bm41.s:297    .text:00001244 swi_cpu_set
-     /tmp/ccN6bm41.s:355    .text:000012c4 swi_cpu_fast_set
-     /tmp/ccN6bm41.s:383    .text:00001304 swi_sqrt
-     /tmp/ccN6bm41.s:403    .text:00001350 swi_get_crc16
-     /tmp/ccN6bm41.s:430    .text:000013f0 swi_is_debugger
-     /tmp/ccN6bm41.s:434    .text:000013f8 swi_bit_unpack
-     /tmp/ccN6bm41.s:493    .text:0000148c swi_lz77_decompress_wram
-     /tmp/ccN6bm41.s:547    .text:00001508 swi_lz77_decompress_vram
-     /tmp/ccN6bm41.s:617    .text:000015b4 swi_huffman_decompress
-     /tmp/ccN6bm41.s:621    .text:000015b8 swi_runlength_decompress_wram
-     /tmp/ccN6bm41.s:620    .text:000015b8 swi_runlength_decompress_vram
-     /tmp/ccN6bm41.s:670    .text:00001690 swi_get_sine_table
-     /tmp/ccN6bm41.s:778    .text:00001ca4 swi_get_pitch_table
-     /tmp/ccN6bm41.s:922    .text:00001fcc swi_get_volume_table
-     /tmp/ccN6bm41.s:881    .text:00001f8c swi_get_boot_procs
-     /tmp/ccN6bm41.s:893    .text:00001fa8 swi_custom_halt_post
-     /tmp/ccN6bm41.s:130    .text:0000112c swi_complete
-     /tmp/ccN6bm41.s:132    .text:0000112c $a
-     /tmp/ccN6bm41.s:149    .text:00001148 padding_a
-     /tmp/ccN6bm41.s:150    .text:00001148 $d
-     /tmp/ccN6bm41.s:154    .text:0000114c $a
-     /tmp/ccN6bm41.s:170    .text:00001168 interrupt_check
-     /tmp/ccN6bm41.s:223    .text:000011b0 swi_interrupt_check_first
-     /tmp/ccN6bm41.s:329    .text:0000128c copy_32bit
-     /tmp/ccN6bm41.s:305    .text:00001254 copy_16bit
-     /tmp/ccN6bm41.s:319    .text:00001278 set_16bit
-     /tmp/ccN6bm41.s:343    .text:000012b0 set_32bit
-     /tmp/ccN6bm41.s:373    .text:000012f0 fast_set_32bit
-     /tmp/ccN6bm41.s:399    .text:00001330 crc_table
-     /tmp/ccN6bm41.s:400    .text:00001330 $d
-     /tmp/ccN6bm41.s:404    .text:00001350 $a
-     /tmp/ccN6bm41.s:660    .text:00001610 sine_table
-     /tmp/ccN6bm41.s:661    .text:00001610 $d
-     /tmp/ccN6bm41.s:671    .text:00001690 $a
-     /tmp/ccN6bm41.s:677    .text:000016a0 pitch_table
-     /tmp/ccN6bm41.s:678    .text:000016a0 $d
-     /tmp/ccN6bm41.s:775    .text:00001ca0 pitch_table_ptr
-     /tmp/ccN6bm41.s:779    .text:00001ca4 $a
-     /tmp/ccN6bm41.s:785    .text:00001cb4 volume_table
-ARM GAS  /tmp/ccN6bm41.s 			page 27
+     /tmp/ccOALBP7.s:52     .text:00001078 boot_handler
+     /tmp/ccOALBP7.s:38     .text:00000000 $a
+     /tmp/ccOALBP7.s:57     .text:0000107c unhandled_exception
+     /tmp/ccOALBP7.s:61     .text:00001080 swi_handler
+     /tmp/ccOALBP7.s:905    .text:00001fb4 interrupt_handler
+     /tmp/ccOALBP7.s:47     .text:00000020 $d
+     /tmp/ccOALBP7.s:54     .text:00001078 $a
+     /tmp/ccOALBP7.s:94     .text:000010b0 $d
+     /tmp/ccOALBP7.s:932    .text:00001fdc swi_soft_reset
+     /tmp/ccOALBP7.s:126    .text:0000112c swi_invalid
+     /tmp/ccOALBP7.s:163    .text:0000115c swi_wait_by_loop
+     /tmp/ccOALBP7.s:199    .text:00001190 swi_interrupt_wait
+     /tmp/ccOALBP7.s:192    .text:00001188 swi_vblank_interrupt_wait
+     /tmp/ccOALBP7.s:152    .text:0000114c swi_halt
+     /tmp/ccOALBP7.s:235    .text:000011bc swi_stop
+     /tmp/ccOALBP7.s:244    .text:000011cc swi_sound_bias
+     /tmp/ccOALBP7.s:255    .text:000011e8 swi_divide
+     /tmp/ccOALBP7.s:297    .text:00001244 swi_cpu_set
+     /tmp/ccOALBP7.s:355    .text:000012c4 swi_cpu_fast_set
+     /tmp/ccOALBP7.s:383    .text:00001304 swi_sqrt
+     /tmp/ccOALBP7.s:403    .text:00001350 swi_get_crc16
+     /tmp/ccOALBP7.s:430    .text:000013f0 swi_is_debugger
+     /tmp/ccOALBP7.s:434    .text:000013f8 swi_bit_unpack
+     /tmp/ccOALBP7.s:493    .text:0000148c swi_lz77_decompress_wram
+     /tmp/ccOALBP7.s:547    .text:00001508 swi_lz77_decompress_vram
+     /tmp/ccOALBP7.s:617    .text:000015b4 swi_huffman_decompress
+     /tmp/ccOALBP7.s:621    .text:000015b8 swi_runlength_decompress_wram
+     /tmp/ccOALBP7.s:620    .text:000015b8 swi_runlength_decompress_vram
+     /tmp/ccOALBP7.s:670    .text:00001690 swi_get_sine_table
+     /tmp/ccOALBP7.s:778    .text:00001ca4 swi_get_pitch_table
+     /tmp/ccOALBP7.s:922    .text:00001fcc swi_get_volume_table
+     /tmp/ccOALBP7.s:881    .text:00001f8c swi_get_boot_procs
+     /tmp/ccOALBP7.s:893    .text:00001fa8 swi_custom_halt_post
+     /tmp/ccOALBP7.s:130    .text:0000112c swi_complete
+     /tmp/ccOALBP7.s:132    .text:0000112c $a
+     /tmp/ccOALBP7.s:149    .text:00001148 padding_a
+     /tmp/ccOALBP7.s:150    .text:00001148 $d
+     /tmp/ccOALBP7.s:154    .text:0000114c $a
+     /tmp/ccOALBP7.s:170    .text:00001168 interrupt_check
+     /tmp/ccOALBP7.s:223    .text:000011b0 swi_interrupt_check_first
+     /tmp/ccOALBP7.s:329    .text:0000128c copy_32bit
+     /tmp/ccOALBP7.s:305    .text:00001254 copy_16bit
+     /tmp/ccOALBP7.s:319    .text:00001278 set_16bit
+     /tmp/ccOALBP7.s:343    .text:000012b0 set_32bit
+     /tmp/ccOALBP7.s:373    .text:000012f0 fast_set_32bit
+     /tmp/ccOALBP7.s:399    .text:00001330 crc_table
+     /tmp/ccOALBP7.s:400    .text:00001330 $d
+     /tmp/ccOALBP7.s:404    .text:00001350 $a
+     /tmp/ccOALBP7.s:660    .text:00001610 sine_table
+     /tmp/ccOALBP7.s:661    .text:00001610 $d
+     /tmp/ccOALBP7.s:671    .text:00001690 $a
+     /tmp/ccOALBP7.s:677    .text:000016a0 pitch_table
+     /tmp/ccOALBP7.s:678    .text:000016a0 $d
+     /tmp/ccOALBP7.s:775    .text:00001ca0 pitch_table_ptr
+     /tmp/ccOALBP7.s:779    .text:00001ca4 $a
+     /tmp/ccOALBP7.s:785    .text:00001cb4 volume_table
+ARM GAS  /tmp/ccOALBP7.s 			page 27
 
 
-     /tmp/ccN6bm41.s:786    .text:00001cb4 $d
-     /tmp/ccN6bm41.s:878    .text:00001f88 padding_b
-     /tmp/ccN6bm41.s:882    .text:00001f8c $a
-     /tmp/ccN6bm41.s:929    .text:00001fd8 stack_pointer_irq
-     /tmp/ccN6bm41.s:930    .text:00001fd8 $d
-     /tmp/ccN6bm41.s:934    .text:00001fdc $a
+     /tmp/ccOALBP7.s:786    .text:00001cb4 $d
+     /tmp/ccOALBP7.s:878    .text:00001f88 padding_b
+     /tmp/ccOALBP7.s:882    .text:00001f8c $a
+     /tmp/ccOALBP7.s:929    .text:00001fd8 stack_pointer_irq
+     /tmp/ccOALBP7.s:930    .text:00001fd8 $d
+     /tmp/ccOALBP7.s:934    .text:00001fdc $a
 
 NO UNDEFINED SYMBOLS

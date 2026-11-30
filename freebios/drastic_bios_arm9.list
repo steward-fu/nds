@@ -1,4 +1,4 @@
-ARM GAS  /tmp/ccFpXhBR.s 			page 1
+ARM GAS  /tmp/ccW9j0j6.s 			page 1
 
 
    1              	# 0 "bios_common.S"
@@ -58,7 +58,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
   51      00000000 
   52              	# 57 "bios_common.S"
   53              	boot_handler:
-ARM GAS  /tmp/ccFpXhBR.s 			page 2
+ARM GAS  /tmp/ccW9j0j6.s 			page 2
 
 
   54              	 0:
@@ -118,7 +118,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  108 016c 6803FFFF 	  .word (swi_sqrt + 0xFFFF0000)
  109 0170 B403FFFF 	  .word (swi_get_crc16 + 0xFFFF0000)
  110 0174 5404FFFF 	  .word (swi_is_debugger + 0xFFFF0000)
-ARM GAS  /tmp/ccFpXhBR.s 			page 3
+ARM GAS  /tmp/ccW9j0j6.s 			page 3
 
 
  111 0178 5C04FFFF 	  .word (swi_bit_unpack + 0xFFFF0000)
@@ -178,7 +178,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  165              	 0:
  166 01e0 010050E2 	  subs r0, r0, #1
  167 01e4 FDFFFFCA 	  bgt 0b
-ARM GAS  /tmp/ccFpXhBR.s 			page 4
+ARM GAS  /tmp/ccW9j0j6.s 			page 4
 
 
  168              	
@@ -238,7 +238,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  222              	
  223              	
  224              	
-ARM GAS  /tmp/ccFpXhBR.s 			page 5
+ARM GAS  /tmp/ccW9j0j6.s 			page 5
 
 
  225              	
@@ -298,7 +298,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  279 029c 02011CE3 	  tst r12, #0x80000000
  280 02a0 00006042 	  rsbmi r0, r0, #0
  281              	
-ARM GAS  /tmp/ccFpXhBR.s 			page 6
+ARM GAS  /tmp/ccW9j0j6.s 			page 6
 
 
  282 02a4 C2FFFFEA 	  b swi_complete
@@ -358,7 +358,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  336 0320 FCFFFF1A 	  bne 0b
  337              	
  338 0324 A2FFFFEA 	  b swi_complete
-ARM GAS  /tmp/ccFpXhBR.s 			page 7
+ARM GAS  /tmp/ccW9j0j6.s 			page 7
 
 
  339              	
@@ -418,7 +418,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  388      0050019C 
  388      01880044 
  389              	
-ARM GAS  /tmp/ccFpXhBR.s 			page 8
+ARM GAS  /tmp/ccW9j0j6.s 			page 8
 
 
  390              	swi_get_crc16:
@@ -478,7 +478,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  428              	
  429              	
  430 0470 A42FA0E1 	  mov r2, r4, lsr #31
-ARM GAS  /tmp/ccFpXhBR.s 			page 9
+ARM GAS  /tmp/ccW9j0j6.s 			page 9
 
 
  431 0474 0241C4E3 	  bic r4, r4, #0x80000000
@@ -538,7 +538,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  485              	 0:
  486 04fc 0130D0E4 	  ldrb r3, [ r0 ], #1
  487              	
-ARM GAS  /tmp/ccFpXhBR.s 			page 10
+ARM GAS  /tmp/ccW9j0j6.s 			page 10
 
 
  488 0500 023583E3 	  orr r3, r3, #(1 << 23)
@@ -598,7 +598,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  542              	 0:
  543 0580 0130D0E4 	  ldrb r3, [ r0 ], #1
  544              	
-ARM GAS  /tmp/ccFpXhBR.s 			page 11
+ARM GAS  /tmp/ccW9j0j6.s 			page 11
 
 
  545 0584 023583E3 	  orr r3, r3, #(1 << 23)
@@ -658,7 +658,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  599 0610 DCFFFF5A 	  bpl 1b
  600 0614 D9FFFFEA 	  b 0b
  601              	
-ARM GAS  /tmp/ccFpXhBR.s 			page 12
+ARM GAS  /tmp/ccW9j0j6.s 			page 12
 
 
  602              	
@@ -718,7 +718,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  656              	 0:
  657 0688 0130D0E4 	  ldrb r3, [ r0 ], #1
  658 068c 012052E2 	  subs r2, r2, #1
-ARM GAS  /tmp/ccFpXhBR.s 			page 13
+ARM GAS  /tmp/ccW9j0j6.s 			page 13
 
 
  659 0690 03C08CE0 	  add r12, r12, r3
@@ -778,7 +778,7 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  713              	
  714              	
  715              	
-ARM GAS  /tmp/ccFpXhBR.s 			page 14
+ARM GAS  /tmp/ccW9j0j6.s 			page 14
 
 
  716 06ec 0FE0A0E1 	  mov lr, pc
@@ -837,56 +837,56 @@ ARM GAS  /tmp/ccFpXhBR.s 			page 1
  767      00000000 
  767      00000000 
  767      00000000 
-ARM GAS  /tmp/ccFpXhBR.s 			page 15
+ARM GAS  /tmp/ccW9j0j6.s 			page 15
 
 
 DEFINED SYMBOLS
-     /tmp/ccFpXhBR.s:53     .text:00000100 boot_handler
-     /tmp/ccFpXhBR.s:38     .text:00000000 $a
-     /tmp/ccFpXhBR.s:58     .text:00000104 unhandled_exception
-     /tmp/ccFpXhBR.s:62     .text:00000108 swi_handler
-     /tmp/ccFpXhBR.s:698    .text:000006dc interrupt_handler
-     /tmp/ccFpXhBR.s:51     .text:00000020 $d
-     /tmp/ccFpXhBR.s:55     .text:00000100 $a
-     /tmp/ccFpXhBR.s:95     .text:00000138 $d
-     /tmp/ccFpXhBR.s:726    .text:00000700 swi_soft_reset
-     /tmp/ccFpXhBR.s:127    .text:000001b4 swi_invalid
-     /tmp/ccFpXhBR.s:164    .text:000001e0 swi_wait_by_loop
-     /tmp/ccFpXhBR.s:209    .text:00000220 swi_interrupt_wait
-     /tmp/ccFpXhBR.s:202    .text:00000218 swi_vblank_interrupt_wait
-     /tmp/ccFpXhBR.s:153    .text:000001d4 swi_halt
-     /tmp/ccFpXhBR.s:242    .text:0000024c swi_divide
-     /tmp/ccFpXhBR.s:284    .text:000002a8 swi_cpu_set
-     /tmp/ccFpXhBR.s:342    .text:00000328 swi_cpu_fast_set
-     /tmp/ccFpXhBR.s:370    .text:00000368 swi_sqrt
-     /tmp/ccFpXhBR.s:390    .text:000003b4 swi_get_crc16
-     /tmp/ccFpXhBR.s:417    .text:00000454 swi_is_debugger
-     /tmp/ccFpXhBR.s:421    .text:0000045c swi_bit_unpack
-     /tmp/ccFpXhBR.s:480    .text:000004f0 swi_lz77_decompress_wram
-     /tmp/ccFpXhBR.s:534    .text:0000056c swi_lz77_decompress_vram
-     /tmp/ccFpXhBR.s:604    .text:00000618 swi_huffman_decompress
-     /tmp/ccFpXhBR.s:608    .text:0000061c swi_runlength_decompress_wram
-     /tmp/ccFpXhBR.s:607    .text:0000061c swi_runlength_decompress_vram
-     /tmp/ccFpXhBR.s:647    .text:00000674 swi_diff_8bit_unfilter_wram
-     /tmp/ccFpXhBR.s:666    .text:000006a0 swi_diff_16bit_unfilter
-     /tmp/ccFpXhBR.s:686    .text:000006d0 swi_custom_halt_post
-     /tmp/ccFpXhBR.s:131    .text:000001b4 swi_complete
-     /tmp/ccFpXhBR.s:133    .text:000001b4 $a
-     /tmp/ccFpXhBR.s:150    .text:000001d0 padding_a
-     /tmp/ccFpXhBR.s:151    .text:000001d0 $d
-     /tmp/ccFpXhBR.s:159    .text:000001d4 $a
-     /tmp/ccFpXhBR.s:171    .text:000001ec interrupt_check
-     /tmp/ccFpXhBR.s:233    .text:00000240 swi_interrupt_check_first
-     /tmp/ccFpXhBR.s:316    .text:000002f0 copy_32bit
-     /tmp/ccFpXhBR.s:292    .text:000002b8 copy_16bit
-     /tmp/ccFpXhBR.s:306    .text:000002dc set_16bit
-     /tmp/ccFpXhBR.s:330    .text:00000314 set_32bit
-     /tmp/ccFpXhBR.s:360    .text:00000354 fast_set_32bit
-     /tmp/ccFpXhBR.s:386    .text:00000394 crc_table
-     /tmp/ccFpXhBR.s:387    .text:00000394 $d
-     /tmp/ccFpXhBR.s:391    .text:000003b4 $a
-     /tmp/ccFpXhBR.s:723    .text:000006fc stack_pointer_irq
-     /tmp/ccFpXhBR.s:724    .text:000006fc $d
-     /tmp/ccFpXhBR.s:728    .text:00000700 $a
+     /tmp/ccW9j0j6.s:53     .text:00000100 boot_handler
+     /tmp/ccW9j0j6.s:38     .text:00000000 $a
+     /tmp/ccW9j0j6.s:58     .text:00000104 unhandled_exception
+     /tmp/ccW9j0j6.s:62     .text:00000108 swi_handler
+     /tmp/ccW9j0j6.s:698    .text:000006dc interrupt_handler
+     /tmp/ccW9j0j6.s:51     .text:00000020 $d
+     /tmp/ccW9j0j6.s:55     .text:00000100 $a
+     /tmp/ccW9j0j6.s:95     .text:00000138 $d
+     /tmp/ccW9j0j6.s:726    .text:00000700 swi_soft_reset
+     /tmp/ccW9j0j6.s:127    .text:000001b4 swi_invalid
+     /tmp/ccW9j0j6.s:164    .text:000001e0 swi_wait_by_loop
+     /tmp/ccW9j0j6.s:209    .text:00000220 swi_interrupt_wait
+     /tmp/ccW9j0j6.s:202    .text:00000218 swi_vblank_interrupt_wait
+     /tmp/ccW9j0j6.s:153    .text:000001d4 swi_halt
+     /tmp/ccW9j0j6.s:242    .text:0000024c swi_divide
+     /tmp/ccW9j0j6.s:284    .text:000002a8 swi_cpu_set
+     /tmp/ccW9j0j6.s:342    .text:00000328 swi_cpu_fast_set
+     /tmp/ccW9j0j6.s:370    .text:00000368 swi_sqrt
+     /tmp/ccW9j0j6.s:390    .text:000003b4 swi_get_crc16
+     /tmp/ccW9j0j6.s:417    .text:00000454 swi_is_debugger
+     /tmp/ccW9j0j6.s:421    .text:0000045c swi_bit_unpack
+     /tmp/ccW9j0j6.s:480    .text:000004f0 swi_lz77_decompress_wram
+     /tmp/ccW9j0j6.s:534    .text:0000056c swi_lz77_decompress_vram
+     /tmp/ccW9j0j6.s:604    .text:00000618 swi_huffman_decompress
+     /tmp/ccW9j0j6.s:608    .text:0000061c swi_runlength_decompress_wram
+     /tmp/ccW9j0j6.s:607    .text:0000061c swi_runlength_decompress_vram
+     /tmp/ccW9j0j6.s:647    .text:00000674 swi_diff_8bit_unfilter_wram
+     /tmp/ccW9j0j6.s:666    .text:000006a0 swi_diff_16bit_unfilter
+     /tmp/ccW9j0j6.s:686    .text:000006d0 swi_custom_halt_post
+     /tmp/ccW9j0j6.s:131    .text:000001b4 swi_complete
+     /tmp/ccW9j0j6.s:133    .text:000001b4 $a
+     /tmp/ccW9j0j6.s:150    .text:000001d0 padding_a
+     /tmp/ccW9j0j6.s:151    .text:000001d0 $d
+     /tmp/ccW9j0j6.s:159    .text:000001d4 $a
+     /tmp/ccW9j0j6.s:171    .text:000001ec interrupt_check
+     /tmp/ccW9j0j6.s:233    .text:00000240 swi_interrupt_check_first
+     /tmp/ccW9j0j6.s:316    .text:000002f0 copy_32bit
+     /tmp/ccW9j0j6.s:292    .text:000002b8 copy_16bit
+     /tmp/ccW9j0j6.s:306    .text:000002dc set_16bit
+     /tmp/ccW9j0j6.s:330    .text:00000314 set_32bit
+     /tmp/ccW9j0j6.s:360    .text:00000354 fast_set_32bit
+     /tmp/ccW9j0j6.s:386    .text:00000394 crc_table
+     /tmp/ccW9j0j6.s:387    .text:00000394 $d
+     /tmp/ccW9j0j6.s:391    .text:000003b4 $a
+     /tmp/ccW9j0j6.s:723    .text:000006fc stack_pointer_irq
+     /tmp/ccW9j0j6.s:724    .text:000006fc $d
+     /tmp/ccW9j0j6.s:728    .text:00000700 $a
 
 NO UNDEFINED SYMBOLS
