@@ -887,9 +887,11 @@ int input_handler(void *data)
     }
 #endif
 
+#if defined(XT897)
     sleep_us = 100;
     myevent.tp_fd = open(TOUCH_DEV, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
     myevent.pwr_fd = open(POWER_DEV, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+#endif
 
 #if defined(UT)
     myevent.thread.running = 0;

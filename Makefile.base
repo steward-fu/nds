@@ -3,6 +3,7 @@ export AR=${CROSS}ar
 export AS=${CROSS}as
 export LD=${CROSS}ld
 export CXX=${CROSS}g++
+export OBJCOPY=${CROSS}objcopy
 export HOST=arm-linux
 
 SDL2_CFG += --enable-video
@@ -13,21 +14,22 @@ SDL2_CFG += --disable-video-opengles
 SDL2_CFG += --disable-video-opengles2
 SDL2_CFG += --disable-hidapi-joystick
 
-OUTPUT	  = drastic/hack/lib
+LIB_DIR   = drastic/hack/lib
+BIOS_DIR  = drastic/system
 
 .PHONY: all
 all: cfg
 	make -C common MOD=$(MOD)
-	cp common/libcommon.so $(OUTPUT)
+	cp common/libcommon.so $(LIB_DIR)
 
 	make -C detour MOD=$(MOD)
-	cp detour/libdtr.so $(OUTPUT)
+	cp detour/libdtr.so $(LIB_DIR)
 
 	make -C alsa MOD=$(MOD)
-	cp alsa/libasound.so.2 $(OUTPUT)
+	cp alsa/libasound.so.2 $(LIB_DIR)
 
 	make -C sdl2 -j4
-	cp sdl2/build/.libs/libSDL2-2.0.so.0 $(OUTPUT)
+	cp sdl2/build/.libs/libSDL2-2.0.so.0 $(LIB_DIR)
 
 	make -C freebios
 	cp freebios/drastic_bios_arm7.bin drastic/system/
@@ -39,7 +41,8 @@ endif
 
 .PHONY: cfg
 cfg:
-	mkdir -p $(OUTPUT)
+	mkdir -p $(LIB_DIR)
+	mkdir -p $(BIOS_DIR)
 
 ifneq ($(MOD),ut)
 	cp -a assets/$(MOD)/* drastic/ || true
@@ -61,15 +64,13 @@ clean:
 	make -C detour clean
 	make -C common clean
 	make -C freebios clean
-	rm -rf $(OUTPUT)
+	rm -rf $(LIB_DIR)
+	rm -rf $(BIOS_DIR)
 	rm -rf sdl2/Makefile
 	rm -rf sdl2/configure
-	rm -rf drastic/run.sh
+	rm -rf drastic/config
 	rm -rf drastic/backup
-	rm -rf drastic/rerun
-	rm -rf drastic/restore
 	rm -rf drastic/launch.sh
 	rm -rf drastic/savestates
 	rm -rf drastic/hack/hack.cfg
-	rm -rf drastic/config/drastic.cf2
 	rm -rf drastic/input_capture_crash.ir

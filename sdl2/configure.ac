@@ -2431,7 +2431,7 @@ CheckNDSVideo()
     if test x$MOD = xmmf; then
         EXTRA_CFLAGS="$EXTRA_CFLAGS -DMMF"
         EXTRA_CFLAGS="$EXTRA_CFLAGS -I../inc/mmf"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I/opt/mmf/arm-buildroot-linux-gnueabihf/sysroot/usr/include/SDL2"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -I/opt/mmf/arm-mmf-linux-gnueabihf/sysroot/usr/include/SDL2"
 
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -L../lib/mmf"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_ao"

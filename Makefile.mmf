@@ -1,5 +1,5 @@
 export MOD=mmf
-export CROSS=arm-linux-gnueabihf-
+export CROSS=arm-linux-
 export PATH=/opt/mmf/bin:$(shell echo $$PATH)
 
 CFLAGS  += -O3
@@ -10,10 +10,10 @@ CFLAGS  += -mfpu=neon
 CFLAGS  += -ffast-math
 CFLAGS  += -march=armv7-a
 CFLAGS  += -mtune=cortex-a7
-CFLAGS  += -I../inc/mini
+CFLAGS  += -I../inc/mmf
 
 LDFLAGS += -ljson-c
-LDFLAGS += -L../lib/mini
+LDFLAGS += -L../lib/mmf
 LDFLAGS += -lssgfx
 LDFLAGS += -lmi_ao
 LDFLAGS += -lmi_gfx
