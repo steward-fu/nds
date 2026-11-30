@@ -1,5 +1,5 @@
 // LGPL-2.1 License
-// (C) 2025 Steward Fu <steward.fu@gmail.com>
+// (C) 2026 Steward Fu <steward.fu@gmail.com>
 
 #define _GNU_SOURCE
 #include <stdio.h>
@@ -567,82 +567,6 @@ TEST(detour, quit_drastic)
 }
 #endif
 
-static int patch_drastic64(uint64_t pos, uint64_t pfn)
-{
-    #define LEN         16
-    #define DRASTIC64   "drastic64"
-
-    int r = -1;
-    int len = 0;
-    FILE* fp = NULL;
-    char buf[MAX_PATH] = { 0 };
-    uint8_t src[LEN] = { 0 };
-    uint8_t dst[LEN] = { 0x42, 0x00, 0x00, 0x58, 0x40, 0x00, 0x1f, 0xd6 };
-
-    trace("call %s(pos=0x%lx, pfn=0x%lx)\n", __func__, pos, pfn);
-
-    snprintf(buf, sizeof(buf), "/tmp/%s", DRASTIC64);
-    trace("patch the target file (\"%s\")\n", buf);
-
-    fp = fopen(buf, "rb+");
-    if (fp == NULL) {
-        error("failed to open file (\'%s\', err=%d)\n", buf, errno);
-        return r;
-    }
-
-    fseek(fp, pos, SEEK_SET);
-    len = fread(src, 1, LEN, fp);
-    trace("read %d bytes\n", len);
-
-    dst[8] = (uint8_t)(pfn >> 0);
-    dst[9] = (uint8_t)(pfn >> 8);
-    dst[10] = (uint8_t)(pfn >> 16);
-    dst[11] = (uint8_t)(pfn >> 24);
-    dst[12] = (uint8_t)(pfn >> 32);
-    dst[13] = (uint8_t)(pfn >> 40);
-    dst[14] = (uint8_t)(pfn >> 48);
-    dst[15] = (uint8_t)(pfn >> 56);
-
-    trace("org 0x%04lx: "
-        "%02x %02x %02x %02x "
-        "%02x %02x %02x %02x "
-        "%02x %02x %02x %02x "
-        "%02x %02x %02x %02x\n",
-        pos,
-        src[0], src[1], src[2], src[3], src[4], src[5], src[6], src[7],
-        src[8], src[9], src[10], src[11], src[12], src[13], src[14], src[15]
-    );
-    trace("new 0x%04lx: "
-        "%02x %02x %02x %02x "
-        "%02x %02x %02x %02x "
-        "%02x %02x %02x %02x "
-        "%02x %02x %02x %02x\n",
-        pos,
-        dst[0], dst[1], dst[2], dst[3], dst[4], dst[5], dst[6], dst[7],
-        dst[9], dst[9], dst[10], dst[11], dst[12], dst[13], dst[14], dst[15]
-    );
-
-    if (memcmp(src, dst, LEN)) {
-        fseek(fp, pos, SEEK_SET);
-        len = fwrite(dst, 1, LEN, fp);
-        trace("patched drastic64 at 0x%lx successfully\n", pos);
-    }
-    else {
-        r = 0;
-    }
-
-    fclose(fp);
-
-    return r;
-}
-
-#if defined(UT)
-TEST(detour, patch_drastic64)
-{
-    TEST_ASSERT_EQUAL_INT(-1, patch_drastic64(0, 0));
-}
-#endif
-
 int add_prehook(void *org, void *cb, uint8_t *restore)
 {
     int r = -1;
@@ -658,9 +582,6 @@ int add_prehook(void *org, void *cb, uint8_t *restore)
     return 0;
 #endif
 
-#if defined(NDS_ARM64)
-    r = patch_drastic64((uintptr_t)org, (uintptr_t)cb);
-#else
     if (unlock_area(org) >= 0) {
         uintptr_t c = (uintptr_t)cb;
         volatile uint8_t *m = (uint8_t *)(intptr_t)org;
@@ -680,7 +601,6 @@ int add_prehook(void *org, void *cb, uint8_t *restore)
         m[6] = c >> 16;
         m[7] = c >> 24;
     }
-#endif
 
     return r;
 }
@@ -772,33 +692,6 @@ static int init_table(void)
     myhook.var.mic_en = (uint8_t *)0x83e5310;
     myhook.var.savestate_thread = (savestate_thread_data_struct *)0x083e4ad0;
 
-#if defined(NDS_ARM64)
-    myhook.fun.menu = (void *)0x0007fbd0;
-    myhook.fun.free = (void *)0x0000d660;
-    myhook.fun.realloc = (void *)0x0000d740;
-    myhook.fun.malloc = (void *)0x0000dfb0;
-    myhook.fun.screen_copy16 = (void *)0x00088290;
-    myhook.fun.print_string = (void *)0x00087f00;
-    myhook.fun.print_string_ext = (void *)0x00087bf0;
-    myhook.fun.load_state_index = (void *)0x00075230;
-    myhook.fun.save_state_index = (void *)0x00075150;
-    myhook.fun.quit = (void *)0x0000e8d0;
-    myhook.fun.savestate_pre = (void *)0;
-    myhook.fun.savestate_post = (void *)0;
-    myhook.fun.update_screen = (void *)0x0008a120;
-    myhook.fun.load_state = (void *)0x000746f0;
-    myhook.fun.save_state = (void *)0x00074da0;
-    myhook.fun.blit_screen_menu = (void *)0x00088570;
-    myhook.fun.initialize_backup = (void *)0x00072530;
-    myhook.fun.set_screen_menu_off = (void *)0x0008a4a0;
-    myhook.fun.get_screen_ptr = (void *)0x0008a9c0;
-    myhook.fun.select_quit = (void *)0x0007a260;
-    myhook.fun.platform_get_input = (void *)0x0008acc0;
-
-    myhook.fun.spu_adpcm_decode_block = (void *)0;
-    myhook.fun.render_scanline_tiled_4bpp = (void *)0;
-    myhook.fun.render_polygon_setup_perspective_steps = (void *)0;
-#else
     myhook.fun.menu = (void *)0x080a0a18;
     myhook.fun.free = (void *)0x08003e58;
     myhook.fun.realloc = (void *)0x0800435c;
@@ -831,7 +724,6 @@ static int init_table(void)
     myhook.fun.audio_synchronous_update = (void *)0x080aa7c0;
     myhook.fun.audio_buffer_force_feed = (void *)0x080aa760;
     myhook.fun.save_directory_config_file = (void *)0x0809a4b0;
-#endif
 
     srand(time(NULL));
 
@@ -951,7 +843,6 @@ int init_hook(const char *home, size_t page, const char *path)
         NULL
     );
 
-#if !defined(NDS_ARM64)
     add_prehook(
         (void *)myhook.fun.render_polygon_setup_perspective_steps,
         render_polygon_setup_perspective_steps,
@@ -963,7 +854,6 @@ int init_hook(const char *home, size_t page, const char *path)
         prehook_save_directory_config_file,
         myhook.fun.org_save_directory_config_file
     );
-#endif
 
     return 0;
 }

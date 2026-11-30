@@ -1,5 +1,5 @@
 // LGPL-2.1 License
-// (C) 2025 Steward Fu <steward.fu@gmail.com>
+// (C) 2026 Steward Fu <steward.fu@gmail.com>
 
 #include <unistd.h>
 #include <stdbool.h>
@@ -288,15 +288,6 @@ static int queue_copy(
     myvideo.lcd.show_fps = 0;
     myvideo.menu.drastic.enable = 1;
     usleep(100000);
-
-#if defined(TRIMUI_SMART)
-    if (myconfig.layout.mode.sel != LAYOUT_MODE_N2) {
-        myvideo.layout.restore = 1;
-        myvideo.layout.pre_mode = myconfig.layout.mode.sel;
-    }
-    myconfig.layout.mode.sel = LAYOUT_MODE_N2;
-    resize_disp();
-#endif
 
 #if !defined(UT)
     handle_drastic_menu();

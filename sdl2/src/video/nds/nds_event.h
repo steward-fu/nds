@@ -1,5 +1,5 @@
 // LGPL-2.1 License
-// (C) 2025 Steward Fu <steward.fu@gmail.com>
+// (C) 2026 Steward Fu <steward.fu@gmail.com>
 
 #ifndef __NDS_EVENT_H__
 #define __NDS_EVENT_H__
@@ -8,55 +8,15 @@
 #include "nds_event.h"
 #include "hook.h"
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
 #define INPUT_DEV   "/dev/input/event0"
-#elif defined(MIYOO_FLIP)
-#define INPUT_DEV   "/dev/miyooio"
-#elif defined(FXTEC_QX1000)
-#define INPUT_DEV   "/dev/input/event3"
-#define TOUCH_DEV   "/dev/input/event1"
-#define POWER_DEV   "/dev/input/event0"
-#elif defined(MOTO_XT897)
+#elif defined(XT897)
 #define INPUT_DEV   "/dev/input/event1"
 #define TOUCH_DEV   "/dev/input/event7"
 #define POWER_DEV   "/dev/input/event3"
-#elif defined(GKD_PIXEL2)
-#define INPUT_DEV   "/dev/input/event2"
-#elif defined(GKD_MINIPLUS)
-#define INPUT_DEV   "/dev/input/event2"
-#elif defined(TRIMUI_BRICK)
-#define INPUT_DEV   "/dev/input/event3"
-#elif defined(TRIMUI_SMART)
-#define INPUT_DEV   "/dev/input/event0"
 #endif
 
-#define CHECK_ONION_FILE "/mnt/SDCARD/.tmp_update"
-
-#if defined(MIYOO_FLIP)
-#define DEV_KEY_BUF_MAX         32
-#define DEV_KEY_IDX_MAX         19
-
-#define DEV_KEY_CODE_UP         103
-#define DEV_KEY_CODE_DOWN       108
-#define DEV_KEY_CODE_LEFT       105
-#define DEV_KEY_CODE_RIGHT      106
-#define DEV_KEY_CODE_A          57
-#define DEV_KEY_CODE_B          29
-#define DEV_KEY_CODE_X          42
-#define DEV_KEY_CODE_Y          56
-#define DEV_KEY_CODE_L1         15
-#define DEV_KEY_CODE_R1         14
-#define DEV_KEY_CODE_L2         18
-#define DEV_KEY_CODE_R2         20
-#define DEV_KEY_CODE_START      28
-#define DEV_KEY_CODE_SELECT     97
-#define DEV_KEY_CODE_MENU       1
-#define DEV_KEY_CODE_POWER      -1
-#define DEV_KEY_CODE_VOL_UP     115
-#define DEV_KEY_CODE_VOL_DOWN   114
-#endif
-
-#if defined(MIYOO_MINI)
+#if defined(MMF)
 #define DEV_KEY_CODE_UP         103
 #define DEV_KEY_CODE_DOWN       108
 #define DEV_KEY_CODE_LEFT       105
@@ -77,28 +37,7 @@
 #define DEV_KEY_CODE_VOL_DOWN   114
 #endif
 
-#if defined(TRIMUI_SMART)
-#define DEV_KEY_CODE_UP         103
-#define DEV_KEY_CODE_DOWN       108
-#define DEV_KEY_CODE_LEFT       105
-#define DEV_KEY_CODE_RIGHT      106
-#define DEV_KEY_CODE_A          57
-#define DEV_KEY_CODE_B          29
-#define DEV_KEY_CODE_X          42
-#define DEV_KEY_CODE_Y          56
-#define DEV_KEY_CODE_L1         15
-#define DEV_KEY_CODE_R1         14
-#define DEV_KEY_CODE_L2         -1
-#define DEV_KEY_CODE_R2         -1
-#define DEV_KEY_CODE_START      28
-#define DEV_KEY_CODE_SELECT     97
-#define DEV_KEY_CODE_MENU       1
-#define DEV_KEY_CODE_POWER      -1
-#define DEV_KEY_CODE_VOL_UP     -1
-#define DEV_KEY_CODE_VOL_DOWN   -1
-#endif
-
-#if defined(MOTO_XT897)
+#if defined(XT897)
 #define DEV_KEY_CODE_UP         17
 #define DEV_KEY_CODE_DOWN       31
 #define DEV_KEY_CODE_LEFT       30
@@ -120,32 +59,6 @@
 
 #define DEV_KEY_CODE_SAVE       2
 #define DEV_KEY_CODE_LOAD       11
-#define DEV_KEY_CODE_FAST       -1
-#define DEV_KEY_CODE_EXIT       28
-#endif
-
-#if defined(FXTEC_QX1000)
-#define DEV_KEY_CODE_UP         16
-#define DEV_KEY_CODE_DOWN       27
-#define DEV_KEY_CODE_LEFT       43
-#define DEV_KEY_CODE_RIGHT      30
-#define DEV_KEY_CODE_A          40
-#define DEV_KEY_CODE_B          52
-#define DEV_KEY_CODE_X          25
-#define DEV_KEY_CODE_Y          38
-#define DEV_KEY_CODE_L1         41
-#define DEV_KEY_CODE_R1         17
-#define DEV_KEY_CODE_L2         111
-#define DEV_KEY_CODE_R2         15
-#define DEV_KEY_CODE_SELECT     51
-#define DEV_KEY_CODE_START      103
-#define DEV_KEY_CODE_MENU       57
-#define DEV_KEY_CODE_POWER      -1
-#define DEV_KEY_CODE_VOL_UP     -1
-#define DEV_KEY_CODE_VOL_DOWN   -1
-
-#define DEV_KEY_CODE_SAVE       1
-#define DEV_KEY_CODE_LOAD       14
 #define DEV_KEY_CODE_FAST       -1
 #define DEV_KEY_CODE_EXIT       28
 #endif
@@ -177,77 +90,6 @@
 #define DEV_KEY_CODE_LOAD       20
 #define DEV_KEY_CODE_FAST       21
 #define DEV_KEY_CODE_EXIT       22
-#endif
-
-#if defined(TRIMUI_BRICK)
-#define DEV_KEY_CODE_UP         100
-#define DEV_KEY_CODE_DOWN       101
-#define DEV_KEY_CODE_LEFT       102
-#define DEV_KEY_CODE_RIGHT      103
-#define DEV_KEY_CODE_A          305
-#define DEV_KEY_CODE_B          304
-#define DEV_KEY_CODE_X          308
-#define DEV_KEY_CODE_Y          307
-#define DEV_KEY_CODE_L1         310
-#define DEV_KEY_CODE_R1         311
-#define DEV_KEY_CODE_L2         104
-#define DEV_KEY_CODE_R2         105
-#define DEV_KEY_CODE_START      315
-#define DEV_KEY_CODE_SELECT     314
-#define DEV_KEY_CODE_MENU       316
-#define DEV_KEY_CODE_POWER      -1
-#define DEV_KEY_CODE_VOL_UP     115
-#define DEV_KEY_CODE_VOL_DOWN   114
-
-#define DEV_KEY_CODE_SAVE       317
-#define DEV_KEY_CODE_LOAD       318
-#endif
-
-#if defined(GKD_PIXEL2)
-#define DEV_KEY_CODE_UP         544
-#define DEV_KEY_CODE_DOWN       545
-#define DEV_KEY_CODE_LEFT       546
-#define DEV_KEY_CODE_RIGHT      547
-#define DEV_KEY_CODE_A          305
-#define DEV_KEY_CODE_B          304
-#define DEV_KEY_CODE_X          307
-#define DEV_KEY_CODE_Y          308
-#define DEV_KEY_CODE_L1         310
-#define DEV_KEY_CODE_R1         311
-#define DEV_KEY_CODE_L2         312
-#define DEV_KEY_CODE_R2         313
-#define DEV_KEY_CODE_START      315
-#define DEV_KEY_CODE_SELECT     314
-#define DEV_KEY_CODE_MENU       704
-#define DEV_KEY_CODE_POWER      -1
-#define DEV_KEY_CODE_VOL_UP     -1
-#define DEV_KEY_CODE_VOL_DOWN   -1
-#endif
-
-#if defined(GKD_MINIPLUS)
-#define DEV_KEY_CODE_UP         544
-#define DEV_KEY_CODE_DOWN       545
-#define DEV_KEY_CODE_LEFT       546
-#define DEV_KEY_CODE_RIGHT      547
-#define DEV_KEY_CODE_A          305
-#define DEV_KEY_CODE_B          304
-#define DEV_KEY_CODE_X          307
-#define DEV_KEY_CODE_Y          308
-#define DEV_KEY_CODE_L1         310
-#define DEV_KEY_CODE_R1         311
-#define DEV_KEY_CODE_L2         312
-#define DEV_KEY_CODE_R2         313
-#define DEV_KEY_CODE_START      315
-#define DEV_KEY_CODE_SELECT     314
-#define DEV_KEY_CODE_MENU       316
-#define DEV_KEY_CODE_POWER      -1
-#define DEV_KEY_CODE_VOL_UP     -1
-#define DEV_KEY_CODE_VOL_DOWN   -1
-
-#define DEV_KEY_CODE_SAVE       318
-#define DEV_KEY_CODE_LOAD       317
-#define DEV_KEY_CODE_FAST       704
-#define DEV_KEY_CODE_EXIT       -1
 #endif
 
 #define KEY_BIT_UP              0
@@ -304,15 +146,6 @@
 #define NDS_KEY_BIT_MENU        0x0040000
 #define NDS_KEY_BIT_QUIT        0x4000000
 
-#if defined(TRIMUI_SMART) || defined(UT)
-typedef struct _cust_key_t {
-    int fd;
-    uint8_t *mem;
-    uint32_t *gpio;
-    uint32_t pre_cfg;
-} cust_key_t;
-#endif
-
 typedef struct {
     int x;
     int y;
@@ -322,7 +155,7 @@ typedef struct {
 typedef struct {
     int fd;
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     int tp_fd;
     int pwr_fd;
 #endif
@@ -371,10 +204,6 @@ typedef struct {
         int running;
         SDL_Thread *id;
     } thread;
-
-#if defined(TRIMUI_SMART) || defined(UT)
-    cust_key_t cust_key;
-#endif
 } nds_event;
 
 void init_event(void);

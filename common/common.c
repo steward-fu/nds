@@ -1,5 +1,5 @@
 // LGPL-2.1 License
-// (C) 2025 Steward Fu <steward.fu@gmail.com>
+// (C) 2026 Steward Fu <steward.fu@gmail.com>
 
 #define _GNU_SOURCE
 #include <time.h>
@@ -22,11 +22,6 @@
 #endif
 
 #include "common.h"
-#include "nds_firmware.h"
-#include "nds_bios_arm7.h"
-#include "nds_bios_arm9.h"
-#include "drastic_bios_arm7.h"
-#include "drastic_bios_arm9.h"
 
 nds_config myconfig = { 0 };
 int nds_debug_level = FATAL_LEVEL;
@@ -192,7 +187,6 @@ int reset_config(void)
 
     memset(&myconfig, 0, sizeof(myconfig));
 
-    myconfig.magic = REL_VER;
     myconfig.layout.mode.sel = DEF_LAYOUT_MODE;
     myconfig.layout.mode.alt = DEF_LAYOUT_ALT;
     myconfig.layout.swin.alpha = DEF_SWIN_ALPHA;
@@ -200,8 +194,9 @@ int reset_config(void)
     myconfig.pen.speed = DEF_PEN_SPEED;
     myconfig.auto_state = DEF_AUTO_STATE;
     myconfig.fast_forward = DEF_FAST_FORWARD;
+    myconfig.shader = -1;
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(DEF_STATE_PATH)
     strncpy(myconfig.state_path, DEF_STATE_PATH, sizeof(myconfig.state_path));
 #endif
 
@@ -297,7 +292,6 @@ int load_config(const char *home_path)
         reset_config();
     }
     else {
-        JSON_GET_INT(JSON_MAGIC, myconfig.magic);
         JSON_GET_INT(JSON_SWAP_SCREEN, myconfig.swap_screen);
         JSON_GET_INT(JSON_SWAP_L1_L2, myconfig.swap_l1_l2);
         JSON_GET_INT(JSON_SWAP_R1_R2, myconfig.swap_r1_r2);
@@ -324,49 +318,10 @@ int load_config(const char *home_path)
         JSON_GET_INT(JSON_PEN_SPEED, myconfig.pen.speed);
         JSON_GET_INT(JSON_PEN_TYPE, myconfig.pen.type);
 
-#if defined(MIYOO_FLIP) || defined(UT)
-        JSON_GET_INT(JSON_JOY_MAX_X, myconfig.joy.max_x);
-        JSON_GET_INT(JSON_JOY_ZERO_X, myconfig.joy.zero_x);
-        JSON_GET_INT(JSON_JOY_MIN_X, myconfig.joy.min_x);
-        JSON_GET_INT(JSON_JOY_MAX_Y, myconfig.joy.max_y);
-        JSON_GET_INT(JSON_JOY_ZERO_Y, myconfig.joy.zero_y);
-        JSON_GET_INT(JSON_JOY_MIN_Y, myconfig.joy.min_y);
-        JSON_GET_INT(JSON_JOY_MODE, myconfig.joy.mode);
-        JSON_GET_INT(JSON_JOY_DZONE, myconfig.joy.dzone);
-        JSON_GET_INT(JSON_JOY_SHOW_CNT, myconfig.joy.show_cnt);
-        JSON_GET_INT(JSON_JOY_CUST_KEY0, myconfig.joy.cust_key[0]);
-        JSON_GET_INT(JSON_JOY_CUST_KEY1, myconfig.joy.cust_key[1]);
-        JSON_GET_INT(JSON_JOY_CUST_KEY2, myconfig.joy.cust_key[2]);
-        JSON_GET_INT(JSON_JOY_CUST_KEY3, myconfig.joy.cust_key[3]);
-
-        JSON_GET_INT(JSON_RJOY_MAX_X, myconfig.joy.max_x);
-        JSON_GET_INT(JSON_RJOY_ZERO_X, myconfig.joy.zero_x);
-        JSON_GET_INT(JSON_RJOY_MIN_X, myconfig.joy.min_x);
-        JSON_GET_INT(JSON_RJOY_MAX_Y, myconfig.joy.max_y);
-        JSON_GET_INT(JSON_RJOY_ZERO_Y, myconfig.joy.zero_y);
-        JSON_GET_INT(JSON_RJOY_MIN_Y, myconfig.joy.min_y);
-        JSON_GET_INT(JSON_RJOY_MODE, myconfig.joy.mode);
-        JSON_GET_INT(JSON_RJOY_DZONE, myconfig.joy.dzone);
-        JSON_GET_INT(JSON_RJOY_SHOW_CNT, myconfig.joy.show_cnt);
-        JSON_GET_INT(JSON_RJOY_CUST_KEY0, myconfig.joy.cust_key[0]);
-        JSON_GET_INT(JSON_RJOY_CUST_KEY1, myconfig.joy.cust_key[1]);
-        JSON_GET_INT(JSON_RJOY_CUST_KEY2, myconfig.joy.cust_key[2]);
-        JSON_GET_INT(JSON_RJOY_CUST_KEY3, myconfig.joy.cust_key[3]);
-#endif
-
         json_object_put(root);
     }
 #else
     if (read_file(buf, &myconfig, sizeof(myconfig)) < 0) {
-        err = 1;
-        reset_config();
-    }
-#endif
-
-#if !CFG_USING_JSON_FORMAT
-    if (myconfig.magic != REL_VER) {
-        error("reset config due to invalid magic number\n");
-
         err = 1;
         reset_config();
     }
@@ -411,7 +366,6 @@ int update_config(const char *path)
     struct json_object *root = json_object_new_object();
 
     if (root) {
-        JSON_SET_INT(JSON_MAGIC, myconfig.magic);
         JSON_SET_INT(JSON_SWAP_SCREEN, myconfig.swap_screen);
         JSON_SET_INT(JSON_SWAP_L1_L2, myconfig.swap_l1_l2);
         JSON_SET_INT(JSON_SWAP_R1_R2, myconfig.swap_r1_r2);
@@ -437,36 +391,6 @@ int update_config(const char *path)
         JSON_SET_INT(JSON_PEN_MAX, myconfig.pen.max);
         JSON_SET_INT(JSON_PEN_SPEED, myconfig.pen.speed);
         JSON_SET_INT(JSON_PEN_TYPE, myconfig.pen.type);
-
-#if defined(MIYOO_FLIP) || defined(UT)
-        JSON_SET_INT(JSON_JOY_MAX_X, myconfig.joy.max_x);
-        JSON_SET_INT(JSON_JOY_ZERO_X, myconfig.joy.zero_x);
-        JSON_SET_INT(JSON_JOY_MIN_X, myconfig.joy.min_x);
-        JSON_SET_INT(JSON_JOY_MAX_Y, myconfig.joy.max_y);
-        JSON_SET_INT(JSON_JOY_ZERO_Y, myconfig.joy.zero_y);
-        JSON_SET_INT(JSON_JOY_MIN_Y, myconfig.joy.min_y);
-        JSON_SET_INT(JSON_JOY_MODE, myconfig.joy.mode);
-        JSON_SET_INT(JSON_JOY_DZONE, myconfig.joy.dzone);
-        JSON_SET_INT(JSON_JOY_SHOW_CNT, myconfig.joy.show_cnt);
-        JSON_SET_INT(JSON_JOY_CUST_KEY0, myconfig.joy.cust_key[0]);
-        JSON_SET_INT(JSON_JOY_CUST_KEY1, myconfig.joy.cust_key[1]);
-        JSON_SET_INT(JSON_JOY_CUST_KEY2, myconfig.joy.cust_key[2]);
-        JSON_SET_INT(JSON_JOY_CUST_KEY3, myconfig.joy.cust_key[3]);
-
-        JSON_SET_INT(JSON_RJOY_MAX_X, myconfig.joy.max_x);
-        JSON_SET_INT(JSON_RJOY_ZERO_X, myconfig.joy.zero_x);
-        JSON_SET_INT(JSON_RJOY_MIN_X, myconfig.joy.min_x);
-        JSON_SET_INT(JSON_RJOY_MAX_Y, myconfig.joy.max_y);
-        JSON_SET_INT(JSON_RJOY_ZERO_Y, myconfig.joy.zero_y);
-        JSON_SET_INT(JSON_RJOY_MIN_Y, myconfig.joy.min_y);
-        JSON_SET_INT(JSON_RJOY_MODE, myconfig.joy.mode);
-        JSON_SET_INT(JSON_RJOY_DZONE, myconfig.joy.dzone);
-        JSON_SET_INT(JSON_RJOY_SHOW_CNT, myconfig.joy.show_cnt);
-        JSON_SET_INT(JSON_RJOY_CUST_KEY0, myconfig.joy.cust_key[0]);
-        JSON_SET_INT(JSON_RJOY_CUST_KEY1, myconfig.joy.cust_key[1]);
-        JSON_SET_INT(JSON_RJOY_CUST_KEY2, myconfig.joy.cust_key[2]);
-        JSON_SET_INT(JSON_RJOY_CUST_KEY3, myconfig.joy.cust_key[3]);
-#endif
 
         if (json_object_to_file_ext(buf, root, JSON_C_TO_STRING_PRETTY) == 0) {
             trace("updated configuration successfully\n");
@@ -508,68 +432,6 @@ TEST(common, update_config)
 
     unlink(MYDIR CFG_FILE);
     rmdir(MYDIR RES_PATH);
-}
-#endif
-
-int drop_bios_files(const char *path)
-{
-    int ret = 0;
-    char buf[MAX_PATH] = { 0 };
-
-    trace("call %s(path=%p)\n", __func__, path);
-
-    if (!path) {
-        error("invalid input\n");
-        return -1;
-    }
-
-    sprintf(buf, "%s" DRASTIC_BIOS_ARM7_FILE, path);
-    ret += write_file(buf, drastic_bios_arm7, sizeof(drastic_bios_arm7));
-
-    sprintf(buf, "%s" DRASTIC_BIOS_ARM9_FILE, path);
-    ret += write_file(buf, drastic_bios_arm9, sizeof(drastic_bios_arm9));
-
-    sprintf(buf, "%s" NDS_BIOS_ARM7_FILE, path);
-    ret += write_file(buf, nds_bios_arm7, sizeof(nds_bios_arm7));
-
-    sprintf(buf, "%s" NDS_BIOS_ARM9_FILE, path);
-    ret += write_file(buf, nds_bios_arm9, sizeof(nds_bios_arm9));
-
-    sprintf(buf, "%s" NDS_FIRMWARE_FILE, path);
-    ret += write_file(buf, nds_firmware, sizeof(nds_firmware));
-
-    return ret;
-}
-
-#if defined(UT)
-TEST(common, drop_bios_files)
-{
-    #define VALID_PATH    "/tmp/"
-    #define INVALID_PATH  "/XXX/XXXX/"
-
-    int len = 0;
-
-    len += sizeof(drastic_bios_arm7);
-    len += sizeof(drastic_bios_arm9);
-    len += sizeof(nds_bios_arm7);
-    len += sizeof(nds_bios_arm9);
-    len += sizeof(nds_firmware);
-    mkdir(VALID_PATH "/" BIOS_PATH, 0755);
-
-    TEST_ASSERT_EQUAL_INT(len, drop_bios_files(VALID_PATH BIOS_PATH));
-    TEST_ASSERT_EQUAL_INT(0, access(VALID_PATH BIOS_PATH "/" DRASTIC_BIOS_ARM7_FILE, F_OK));
-    TEST_ASSERT_EQUAL_INT(0, access(VALID_PATH BIOS_PATH "/" DRASTIC_BIOS_ARM9_FILE, F_OK));
-    TEST_ASSERT_EQUAL_INT(0, access(VALID_PATH BIOS_PATH "/" NDS_BIOS_ARM7_FILE, F_OK));
-    TEST_ASSERT_EQUAL_INT(0, access(VALID_PATH BIOS_PATH "/" NDS_BIOS_ARM9_FILE, F_OK));
-    TEST_ASSERT_EQUAL_INT(0, access(VALID_PATH BIOS_PATH "/" NDS_FIRMWARE_FILE, F_OK));
-    TEST_ASSERT_EQUAL_INT(-5, drop_bios_files(INVALID_PATH));
-
-    unlink(VALID_PATH BIOS_PATH "/" DRASTIC_BIOS_ARM7_FILE);
-    unlink(VALID_PATH BIOS_PATH "/" DRASTIC_BIOS_ARM9_FILE);
-    unlink(VALID_PATH BIOS_PATH "/" NDS_BIOS_ARM7_FILE);
-    unlink(VALID_PATH BIOS_PATH "/" NDS_BIOS_ARM9_FILE);
-    unlink(VALID_PATH BIOS_PATH "/" NDS_FIRMWARE_FILE);
-    rmdir(VALID_PATH BIOS_PATH);
 }
 #endif
 

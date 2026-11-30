@@ -13,22 +13,25 @@ SDL2_CFG += --disable-video-opengles
 SDL2_CFG += --disable-video-opengles2
 SDL2_CFG += --disable-hidapi-joystick
 
-REL_VER = $(shell git rev-parse HEAD | cut -c 1-8)
-CFLAGS   += -DREL_VER=0x$(REL_VER)
+OUTPUT	  = drastic/hack/lib
 
 .PHONY: all
 all: cfg
 	make -C common MOD=$(MOD)
-	cp common/libcommon.so drastic/lib/
+	cp common/libcommon.so $(OUTPUT)
 
 	make -C detour MOD=$(MOD)
-	cp detour/libdtr.so drastic/lib/
+	cp detour/libdtr.so $(OUTPUT)
 
 	make -C alsa MOD=$(MOD)
-	cp alsa/libasound.so.2 drastic/lib/
+	cp alsa/libasound.so.2 $(OUTPUT)
 
 	make -C sdl2 -j4
-	cp sdl2/build/.libs/libSDL2-2.0.so.0 drastic/lib/
+	cp sdl2/build/.libs/libSDL2-2.0.so.0 $(OUTPUT)
+
+	make -C freebios
+	cp freebios/drastic_bios_arm7.bin drastic/system/
+	cp freebios/drastic_bios_arm9.bin drastic/system/
 
 ifeq ($(MOD),ut)
 	make -C ut
@@ -36,7 +39,8 @@ endif
 
 .PHONY: cfg
 cfg:
-	mkdir -p drastic/lib
+	mkdir -p $(OUTPUT)
+
 ifneq ($(MOD),ut)
 	cp -a assets/$(MOD)/* drastic/ || true
 endif
@@ -56,21 +60,16 @@ clean:
 	make -C alsa clean
 	make -C detour clean
 	make -C common clean
+	make -C freebios clean
+	rm -rf $(OUTPUT)
 	rm -rf sdl2/Makefile
 	rm -rf sdl2/configure
-	rm -rf drastic/lib
-	rm -rf drastic/vol
-	rm -rf drastic/14nds
 	rm -rf drastic/run.sh
-	rm -rf drastic/icon.png
-	rm -rf drastic/cpuclock
-	rm -rf drastic/launch.sh
-	rm -rf drastic/backup/
+	rm -rf drastic/backup
 	rm -rf drastic/rerun
 	rm -rf drastic/restore
-	rm -rf drastic/savestates/
-	rm -rf drastic/config.json
-	rm -rf drastic/overlayfs.img
-	rm -rf drastic/drastic64_patched
+	rm -rf drastic/launch.sh
+	rm -rf drastic/savestates
+	rm -rf drastic/hack/hack.cfg
 	rm -rf drastic/config/drastic.cf2
 	rm -rf drastic/input_capture_crash.ir

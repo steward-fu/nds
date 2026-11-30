@@ -1,5 +1,5 @@
 // LGPL-2.1 License
-// (C) 2025 Steward Fu <steward.fu@gmail.com>
+// (C) 2026 Steward Fu <steward.fu@gmail.com>
 
 #include <time.h>
 #include <fcntl.h>
@@ -18,12 +18,6 @@
 #include <sys/types.h>
 #include <sys/ioctl.h>
 #include <json-c/json.h>
-
-#if defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
-#include <sys/socket.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#endif
 
 #if defined(UT)
 #include "unity_fixture.h"
@@ -57,13 +51,6 @@ extern nds_config myconfig;
         
 static char lang_file_name[MAX_LANG_FILE][MAX_LANG_NAME] = { 0 };
 
-#if defined(TRIMUI_SMART) || defined(UT)
-static uint32_t LUT_256x192_N20[NDS_W * NDS_H] = { 0 };
-static uint32_t LUT_256x192_N21[NDS_W * NDS_H] = { 0 };
-static uint32_t LUT_256x192_N30[NDS_W * NDS_H] = { 0 };
-static uint32_t LUT_256x192_N31[NDS_W * NDS_H] = { 0 };
-#endif
-
 static void quit_video(_THIS);
 static int flip_lcd(void);
 static int init_device(void);
@@ -78,11 +65,11 @@ static int draw_touch_pen(void *, int, int);
 static int draw_info(SDL_Surface *, const char *, int, int, uint32_t, uint32_t);
 static int set_disp_mode(_THIS, SDL_VideoDisplay *, SDL_DisplayMode *);
 
-#if defined(MIYOO_MINI) || defined(UT)
+#if defined(MMF) || defined(UT)
 static int load_mask_file(void);
 #endif
 
-#if !defined(MIYOO_MINI) && !defined(TRIMUI_SMART)
+#if !defined(MMF)
 static int load_shader_file(const char *);
 #endif
 
@@ -137,19 +124,9 @@ static SDL_Rect def_layout_pos[][2] = {
     // LAYOUT_MODE_B3
     {{ 320, 0, 480, 320 }, { 0, 0, 480, 320 }},
 
-    // LAYOUT_MODE_D0
-    //{{ 0, 0, 0, 0 }, { 0, 0, 640, 480 }},
-
-#if defined(MOTO_XT897)
+#if defined(XT897)
     // LAYOUT_MODE_C0
     {{ 0, 0, 160, 120 }, { 0, 0, 640, 480 }},
-    // LAYOUT_MODE_C1
-    {{ 0, 0, 0, 0 }, { 0, 0, 640, 480 }},
-#endif
-
-#if defined(FXTEC_QX1000)
-    // LAYOUT_MODE_C0
-    {{ 0, 0, 320, 240 }, { 0, 0, 640, 480 }},
     // LAYOUT_MODE_C1
     {{ 0, 0, 0, 0 }, { 0, 0, 640, 480 }},
 #endif
@@ -177,13 +154,13 @@ static const char* LAYOUT_NAME_STR[] = {
     "B02",
     "B03",
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     "C00",
     "C01",
 #endif
 };
 
-#if defined(MIYOO_FLIP) || defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
 GLfloat bg_vertices[] = {
    -1.0f,  1.0f,  0.0f,  0.0f,  0.0f,
    -1.0f, -1.0f,  0.0f,  0.0f,  1.0f,
@@ -211,7 +188,7 @@ const char *def_vert_src =
 
 "   void main()                                                             \n"
 "   {                                                                       \n"
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
 "       const float angle = 270.0 * (3.1415 * 2.0) / 360.0;                 \n"
 "       mat4 rot = mat4(                                                    \n"
 "           cos(angle), -sin(angle), 0.0, 0.0,                              \n"
@@ -219,11 +196,6 @@ const char *def_vert_src =
 "                  0.0,         0.0, 1.0, 0.0,                              \n"
 "                  0.0,         0.0, 0.0, 1.0);                             \n"
 "       gl_Position = vert_tex_pos * rot;                                   \n"
-"       frag_tex_coord = vert_tex_coord;                                    \n"
-#endif
-
-#if defined(MIYOO_FLIP)
-"       gl_Position = vert_tex_pos;                                         \n"
 "       frag_tex_coord = vert_tex_coord;                                    \n"
 #endif
 "}                                                                          \n";
@@ -240,18 +212,15 @@ const char *def_frag_src =
 "       gl_FragColor = vec4(tex, frag_alpha);                               \n"
 "   }                                                                       \n";
 
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
 EGLint egl_cfg[] = {
     EGL_SURFACE_TYPE,
     EGL_WINDOW_BIT,
     EGL_RENDERABLE_TYPE,
     EGL_OPENGL_ES2_BIT,
-    EGL_RED_SIZE,
-    8,
-    EGL_GREEN_SIZE,
-    8,
-    EGL_BLUE_SIZE,
-    8,
+    EGL_RED_SIZE,   8,
+    EGL_GREEN_SIZE, 8,
+    EGL_BLUE_SIZE,  8,
     EGL_NONE
 };
 
@@ -262,7 +231,7 @@ EGLint ctx_attribs[] = {
 };
 #endif
 
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
 static void cb_remove(void *, struct wl_registry *, uint32_t);
 static void cb_handle(void *, struct wl_registry *, uint32_t, const char *, uint32_t);
 
@@ -297,7 +266,7 @@ static int alloc_lcd_virtual_mem(void)
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j <2; j++) {
-#if defined(MIYOO_MINI)
+#if defined(MMF)
             if (MI_SYS_MMA_Alloc(NULL, size, &myvideo.lcd.phy_addr[i][j])) {
                 fatal("failed to allocate buffer for lcd.phy_addr[%d][%d] (size=%d)\n", i, j, size);
             }
@@ -347,7 +316,7 @@ static int free_lcd_virtual_mem(void)
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j <2; j++) {
-#if defined(MIYOO_MINI)
+#if defined(MMF)
             const int size = NDS_Wx2 * NDS_Hx2 * 4;
 
             if (myvideo.lcd.phy_addr[i][j]) {
@@ -378,7 +347,6 @@ TEST(sdl2_video, free_lcd_virtual_mem)
 }
 #endif
 
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK) || defined(UT)
 static int get_cpu_core_state(int idx)
 {
     FILE *fd = NULL;
@@ -457,7 +425,6 @@ static int set_cpu_core(int num)
 
     return 0;
 }
-#endif
 
 #if defined(UT)
 TEST(sdl2_video, set_cpu_core)
@@ -466,7 +433,7 @@ TEST(sdl2_video, set_cpu_core)
 }
 #endif
 
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897) || defined(UT)
+#if defined(XT897) || defined(UT)
 static void* wl_disp_handler(void* pParam)
 {
     trace("call %s()++\n", __func__);
@@ -667,19 +634,11 @@ static int draw_drastic_menu_main(void)
     return 0;
 #endif
 
-#if defined(TRIMUI_SMART)
-    div = 2;
-#endif
-
     for (cc = 0; cc < myvideo.menu.drastic.item.cnt; cc++) {
         draw = 0;
         x = 90 / div;
         w = myvideo.menu.line_h / div;
         h = 100 / div;
-
-#if defined(TRIMUI_SMART)
-        x = 25 / div;
-#endif
 
         memset(buf, 0, sizeof(buf));
         p = &myvideo.menu.drastic.item.idx[cc];
@@ -797,63 +756,31 @@ static int draw_drastic_menu_main(void)
 
         if (top && bottom) {
             SDL_Surface *t = NULL;
-#if defined(TRIMUI_SMART)
-            SDL_Surface *sm = NULL;
-#endif
-
-#if defined(TRIMUI_SMART)
-            const int SM_W = (float)NDS_W / 1.35;
-            const int SM_H = (float)NDS_H / 1.35;
-#endif
             uint32_t slot = *((uint32_t *)myhook.var.system.savestate_num);
             nds_load_state_index pfn = (nds_load_state_index)myhook.fun.load_state_index;
-
-#if defined(TRIMUI_SMART)
-            sm = SDL_CreateRGBSurface(0, SM_W, SM_H, 16, 0, 0, 0, 0);
-#endif
 
             memset(top, 0, len);
             memset(bottom, 0, len);
             pfn((void*)myhook.var.system.base, slot, top, bottom, 1);
             t = SDL_CreateRGBSurfaceFrom(top, NDS_W, NDS_H, 16, NDS_W * 2, 0, 0, 0, 0);
             if (t) {
-#if !defined(TRIMUI_SMART)
                 rt.x = SCREEN_W - (NDS_W + 10);
                 rt.y = 50;
                 rt.w = NDS_W;
                 rt.h = NDS_H;
                 SDL_BlitSurface(t, NULL, myvideo.menu.drastic.frame, &rt);
-#endif
                 SDL_FreeSurface(t);
             }
 
             t = SDL_CreateRGBSurfaceFrom(bottom, NDS_W, NDS_H, 16, NDS_W * 2, 0, 0, 0, 0);
             if (t) {
-#if !defined(TRIMUI_SMART)
                 rt.x = SCREEN_W - (NDS_W + 10);
                 rt.y = 50 + NDS_H;
                 rt.w = NDS_W;
                 rt.h = NDS_H;
                 SDL_BlitSurface(t, NULL, myvideo.menu.drastic.frame, &rt);
-#endif
-
-#if defined(TRIMUI_SMART)
-                SDL_SoftStretch(t, NULL, sm, NULL);
-
-                rt.x = SCREEN_W - (SM_W + 5);
-                rt.y = (SCREEN_H - SM_H) >> 1;
-                rt.w = SM_W;
-                rt.h = SM_H;
-                SDL_BlitSurface(sm, NULL, myvideo.menu.drastic.frame, &rt);
-#endif
                 SDL_FreeSurface(t);
             }
-
-#if defined(TRIMUI_SMART)
-            if (sm) {
-                SDL_FreeSurface(sm);
-            }
-#endif
         }
 
         if (top) {
@@ -960,10 +887,6 @@ static int draw_drastic_menu_option(void)
     return 0;
 #endif
 
-#if defined(TRIMUI_SMART)
-    div = 2;
-#endif
-
     cursor = 0;
     for (cc = 0; cc < myvideo.menu.drastic.item.cnt; cc++) {
         if (myvideo.menu.drastic.item.idx[cc].bg > 0) {
@@ -1066,10 +989,6 @@ static int draw_drastic_menu_controller(void)
 
 #if defined(UT)
     return 0;
-#endif
-
-#if defined(TRIMUI_SMART)
-    div = 2;
 #endif
 
     cursor = 0;
@@ -1201,10 +1120,6 @@ static int draw_drastic_menu_controller2(void)
 
 #if defined(UT)
     return 0;
-#endif
-
-#if defined(TRIMUI_SMART)
-    div = 2;
 #endif
 
     cursor = 0;
@@ -1355,10 +1270,6 @@ static int draw_drastic_menu_firmware(void)
     return 0;
 #endif
 
-#if defined(TRIMUI_SMART)
-    div = 2;
-#endif
-
     for (cc=0; cc<myvideo.menu.drastic.item.cnt; cc++) {
         ww = myvideo.menu.line_h / div;
         p = &myvideo.menu.drastic.item.idx[cc];
@@ -1479,10 +1390,6 @@ static int draw_drastic_menu_cheat(void)
 
 #if defined(UT)
     return 0;
-#endif
-
-#if defined(TRIMUI_SMART)
-    div = 2;
 #endif
 
     for (cc=0; cc<myvideo.menu.drastic.item.cnt; cc++) {
@@ -1617,10 +1524,6 @@ static int draw_drastic_menu_rom(void)
     return 0;
 #endif
 
-#if defined(TRIMUI_SMART)
-    div = 2;
-#endif
-
     for (cc = 0; cc < myvideo.menu.drastic.item.cnt; cc++) {
         if (myvideo.menu.drastic.item.idx[cc].x == 10) {
             if (myvideo.menu.drastic.item.idx[cc].bg > 0) {
@@ -1710,7 +1613,6 @@ static int draw_drastic_menu_rom(void)
         }
     }
 
-#if !defined(TRIMUI_SMART)
     if (buf[0]) {
         SDL_Surface *t = SDL_CreateRGBSurface(SDL_SWSURFACE, 32, 32, 32, 0, 0, 0, 0);
 
@@ -1760,7 +1662,6 @@ static int draw_drastic_menu_rom(void)
             SDL_FreeSurface(t);
         }
     }
-#endif
 
     return 0;
 }
@@ -1816,7 +1717,7 @@ int handle_drastic_menu(void)
         return 0;
     }
 
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK) || defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
     myvideo.menu.update = 1;
 #else
     flush_lcd(
@@ -1968,7 +1869,7 @@ static int process_screen(void)
     }
         
     if (myvideo.layout.redraw_bg) {
-#if defined(MIYOO_MINI)
+#if defined(MMF)
         if (myvideo.layout.mask.max_cnt && (myvideo.layout.mask.sel >= 0)) {
         }
         else {
@@ -1976,7 +1877,7 @@ static int process_screen(void)
 
         load_bg_image();
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
         }
 #endif
         myvideo.layout.redraw_bg -= 1;
@@ -2011,7 +1912,6 @@ static int process_screen(void)
             drt.h
         );
 
-#if !defined(TRIMUI_SMART)
         switch (cur_mode_sel) {
         case LAYOUT_MODE_N0:
         case LAYOUT_MODE_N1:
@@ -2020,43 +1920,12 @@ static int process_screen(void)
             need_update = !!idx;
             break;
         }
-#endif
 
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
-        if ((cur_mode_sel == LAYOUT_MODE_B0) ||
-            (cur_mode_sel == LAYOUT_MODE_B1) ||
-            (cur_mode_sel == LAYOUT_MODE_B2) ||
-            (cur_mode_sel == LAYOUT_MODE_B3))
-        {
-            drt.x = (drt.x == 0) ? 320 : 0;
-        }
-        else {
-            drt.y = (SCREEN_H - drt.y) - drt.h;
-            drt.x = (SCREEN_W - drt.x) - drt.w;
-        }
-
-#if defined(MIYOO_FLIP)
-        if (show_pen && 
-            ((myevent.mode == NDS_TOUCH_MODE) || 
-            (myconfig.joy.show_cnt &&
-            (myconfig.joy.mode == MYJOY_MODE_TOUCH))))
-        {
-#else
         if (show_pen && (myevent.mode == NDS_TOUCH_MODE)) {
-#endif
-#else
-        if (show_pen && (myevent.mode == NDS_TOUCH_MODE)) {
-#endif
             draw_touch_pen(pixels, srt.w, pitch);
-
-#if defined(MIYOO_FLIP)
-            if (myconfig.joy.show_cnt && (myconfig.joy.mode == MYJOY_MODE_TOUCH)) {
-                myconfig.joy.show_cnt -= 1;
-            }
-#endif
         }
 
-#if !defined(TRIMUI_SMART) && !defined(MIYOO_MINI)
+#if !defined(MMF)
         if ((idx == 0) &&
             myconfig.layout.swin.border &&
             ((cur_mode_sel == LAYOUT_MODE_N0) ||
@@ -2083,7 +1952,6 @@ static int process_screen(void)
             }
         }
 
-#if !defined(TRIMUI_BRICK) && !defined(GKD_PIXEL2) && !defined(GKD_MINIPLUS)
         glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[idx]);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glTexImage2D(
@@ -2098,22 +1966,21 @@ static int process_screen(void)
             pixels
         );
 #endif
-#endif
 
         if (need_update) {
-#if !defined(MIYOO_MINI) && !defined(TRIMUI_SMART)
+#if !defined(MMF)
             int screen_w = SCREEN_W;
 #endif
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
             screen_w = WL_WIN_H;
 #endif
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
             MI_SYS_FlushInvCache(pixels, pitch * srt.h);
 #endif
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
             switch (cur_mode_sel) {
             case LAYOUT_MODE_N0:
             case LAYOUT_MODE_N1:
@@ -2124,10 +1991,6 @@ static int process_screen(void)
 
             flush_lcd(idx, pixels, srt, drt, pitch);
         }
-
-#if defined(TRIMUI_SMART)
-        break;
-#endif
     }
 
     if (show_info > 0) {
@@ -2148,7 +2011,7 @@ static int process_screen(void)
             );
             break;
         default:
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
             draw_info(NULL, buf, 0, 0, col_fg, col_bg);
 #else
             draw_info(NULL, buf, SCREEN_W - get_font_width(buf), 0, col_fg, col_bg);
@@ -2172,14 +2035,6 @@ static int process_screen(void)
             myvideo.fps->pitch
         );
     }
-
-#if defined(TRIMUI_SMART)
-    if (myvideo.layout.restore) {
-        myvideo.layout.restore = 0;
-        myconfig.layout.mode.sel = myvideo.layout.pre_mode;
-        resize_disp();
-    }
-#endif
 
     if (*myhook.var.sdl.needs_reinitializing) {
         nds_set_screen_menu_off _func =
@@ -2403,7 +2258,7 @@ static void prehook_update_screen(void)
 
         *((uint32_t *)myhook.var.sdl.screen[1].pixels) =
             (uint32_t)myvideo.lcd.virt_addr[myvideo.lcd.cur_sel][1];
-#if !defined(MIYOO_MINI) && !defined(TRIMUI_SMART)
+#if !defined(MMF)
         myvideo.menu.drastic.enable = 0;
 #endif
 #endif
@@ -2424,30 +2279,6 @@ TEST(sdl2_video, prehook_update_screen)
     }
 
     TEST_ASSERT_EQUAL_INT(1, !!myvideo.lcd.cur_sel);
-}
-#endif
-
-#if defined(NDS_ARM64) || defined(UT)
-static void prehook_print_string_ext(
-    char *p,
-    unsigned long fg,
-    unsigned long bg,
-    int x,
-    int y,
-    long screen_ptr,
-    long p7,
-    unsigned long screen_pitch,
-    unsigned int p9)
-{
-    trace("call %s(p=%p, fg=0x%08lx, bg=0x%08lx, x=%03d, y=%03d)\n", __func__, p, fg, bg, x, y);
-}
-#endif
-
-#if defined(UT)
-TEST(sdl2_video, prehook_print_string_ext)
-{
-    prehook_print_string_ext(NULL, 0, 0, 0, 0, 0, 0, 0, 0);
-    TEST_PASS();
 }
 #endif
 
@@ -2528,7 +2359,7 @@ TEST(sdl2_video, prehook_print_string)
 
 static void prehook_savestate_pre(void)
 {
-#if !defined(UT) && !defined(NDS_ARM64)
+#if !defined(UT)
     asm volatile (
         "mov r1, %0                 \n"
         "mov r2, #1                 \n"
@@ -2550,7 +2381,7 @@ TEST(sdl2_video, prehook_savestate_pre)
 
 static void prehook_savestate_post(void)
 {
-#if !defined(UT) && !defined(NDS_ARM64)
+#if !defined(UT)
     asm volatile (
         "mov r1, %0                 \n"
         "mov r2, #0                 \n"
@@ -2631,110 +2462,12 @@ TEST(sdl2_video, strip_newline_char)
 
 static void* video_handler(void *param)
 {
-#if !defined(TRIMUI_SMART) && !defined(TRIMUI_BRICK) && !defined(MIYOO_MINI)
+#if !defined(MMF)
     int cur_shader = -1;
     char tmp[MAX_PATH] = { 0 };
 #endif
 
-#if defined(MIYOO_FLIP)
-    EGLint surf_cfg[] = {
-        EGL_SURFACE_TYPE,
-        EGL_WINDOW_BIT,
-        EGL_RENDERABLE_TYPE,
-        EGL_OPENGL_ES2_BIT,
-        EGL_RED_SIZE,   1,   
-        EGL_GREEN_SIZE, 1,
-        EGL_BLUE_SIZE,  1,   
-        EGL_ALPHA_SIZE, 0,
-        EGL_NONE
-    };
-
-    EGLint ctx_cfg[] = {
-        EGL_CONTEXT_CLIENT_VERSION, 
-        2,   
-        EGL_NONE
-    };
-
-    EGLint cnt = 0;
-    EGLint major = 0;
-    EGLint minor = 0;
-    EGLConfig cfg = 0;
-
-    myvideo.drm.fd = open("/dev/dri/card0", O_RDWR | O_CLOEXEC);
-    myvideo.drm.res = drmModeGetResources(myvideo.drm.fd);
-    myvideo.drm.conn = drmModeGetConnector(myvideo.drm.fd, myvideo.drm.res->connectors[1]);
-    myvideo.drm.enc = drmModeGetEncoder(myvideo.drm.fd, myvideo.drm.res->encoders[2]);
-    myvideo.drm.crtc = drmModeGetCrtc(myvideo.drm.fd, myvideo.drm.res->crtcs[1]);
-
-    myvideo.drm.gbm = gbm_create_device(myvideo.drm.fd);
-    myvideo.drm.gs = gbm_surface_create(
-        myvideo.drm.gbm,
-        myvideo.drm.crtc->mode.hdisplay,
-        myvideo.drm.crtc->mode.vdisplay, 
-        GBM_FORMAT_XRGB8888,
-        GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING
-    );
-
-    myvideo.drm.pfn = (void *)eglGetProcAddress("eglGetPlatformDisplayEXT");
-    myvideo.egl.display = myvideo.drm.pfn(EGL_PLATFORM_GBM_KHR, myvideo.drm.gbm, NULL);
-    eglInitialize(myvideo.egl.display, &major, &minor);
-    eglBindAPI(EGL_OPENGL_ES_API);
-    eglGetConfigs(myvideo.egl.display, NULL, 0, &cnt);
-    eglChooseConfig(myvideo.egl.display, surf_cfg, &cfg, 1, &cnt);
-
-    myvideo.egl.surface = eglCreateWindowSurface(
-        myvideo.egl.display,
-        cfg,
-        (EGLNativeWindowType)myvideo.drm.gs,
-        NULL
-    );
-    myvideo.egl.context = eglCreateContext(
-        myvideo.egl.display,
-        cfg,
-        EGL_NO_CONTEXT,
-        ctx_cfg
-    );
-
-    eglMakeCurrent(
-        myvideo.egl.display,
-        myvideo.egl.surface,
-        myvideo.egl.surface,
-        myvideo.egl.context
-    );
-
-    load_shader_file(NULL);
-
-    glGenTextures(TEXTURE_MAX, myvideo.egl.texture);
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[TEXTURE_LCD0]);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[TEXTURE_MASK]);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-    glViewport(0, 0, SCREEN_W, SCREEN_H);
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-
-    glEnableVertexAttribArray(myvideo.egl.vert.tex_pos);
-    glEnableVertexAttribArray(myvideo.egl.vert.tex_coord);
-
-    glUniform1f(myvideo.egl.frag.alpha, 0.0);
-    glUniform1i(myvideo.egl.frag.tex_sample, 0);
-    glUniform4f(
-        myvideo.egl.frag.screen,
-        LAYOUT_BG_W,
-        LAYOUT_BG_H,
-        1.0 / LAYOUT_BG_W,
-        1.0 / LAYOUT_BG_H
-    );
-#endif
-
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
     EGLint cnt = 0;
     EGLint major = 0;
     EGLint minor = 0;
@@ -2811,7 +2544,7 @@ static void* video_handler(void *param)
     );
 #endif
 
-#if !defined(MIYOO_MINI) && !defined(TRIMUI_SMART)
+#if !defined(MMF)
     alloc_lcd_virtual_mem();
 #endif
 
@@ -2821,28 +2554,24 @@ static void* video_handler(void *param)
     myvideo.thread.running = 1;
 #endif
 
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
     myvideo.wl.ready = 1;
 #endif
 
     while (myvideo.thread.running) {
-#if !defined(MIYOO_MINI) && !defined(TRIMUI_SMART)
+#if !defined(MMF)
         if ((myvideo.menu.sdl2.enable) || (myvideo.menu.drastic.enable)) {
-#if !defined(TRIMUI_BRICK) && !defined(GKD_PIXEL2) && !defined(GKD_MINIPLUS)
             if (cur_shader != -1) {
                 cur_shader = -1;
                 load_shader_file(NULL);
             }
-#endif
         }
-#if !defined(TRIMUI_BRICK) && !defined(GKD_PIXEL2) && !defined(GKD_MINIPLUS)
         else if ((myconfig.shader >= 0) && (myconfig.shader != cur_shader)) {
             cur_shader = myconfig.shader;
             if (get_path_by_idx(SHADER_PATH, myconfig.shader, tmp, 1) >= 0) {
                 load_shader_file(tmp);
             }
         }
-#endif
 
         if ((myvideo.menu.sdl2.enable) || (myvideo.menu.drastic.enable)) {
             if (myvideo.menu.update) {
@@ -2901,24 +2630,7 @@ static void* video_handler(void *param)
         usleep(0);
     }
 
-#if defined(MIYOO_FLIP)
-    glDeleteTextures(TEXTURE_MAX, myvideo.egl.texture);
-    eglMakeCurrent(myvideo.egl.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-    eglDestroySurface(myvideo.egl.display, myvideo.egl.surface);
-    eglDestroyContext(myvideo.egl.display, myvideo.egl.context);
-
-    eglTerminate(myvideo.egl.display);
-    glDeleteProgram(myvideo.egl.program);
-
-    drmModeRmFB(myvideo.drm.fd, myvideo.drm.fb); 
-    drmModeFreeCrtc(myvideo.drm.crtc);
-    drmModeFreeEncoder(myvideo.drm.enc);
-    drmModeFreeConnector(myvideo.drm.conn);
-    drmModeFreeResources(myvideo.drm.res);
-    close(myvideo.drm.fd);
-#endif
-
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
     myvideo.wl.ready = 0;
 
     eglSwapBuffers(myvideo.egl.display, myvideo.egl.surface);
@@ -2939,7 +2651,7 @@ static void* video_handler(void *param)
     wl_display_disconnect(myvideo.wl.display);
 #endif
 
-#if !defined(MIYOO_MINI) && !defined(TRIMUI_SMART)
+#if !defined(MMF)
     free_lcd_virtual_mem();
 #endif
 
@@ -2986,7 +2698,7 @@ TEST(sdl2_video, free_lang_res)
 }
 #endif
 
-#if defined(MIYOO_MINI) || defined(UT)
+#if defined(MMF) || defined(UT)
 static int load_mask_file(void)
 {
     char tmp[MAX_PATH] = { 0 };
@@ -3037,7 +2749,7 @@ TEST(sdl2_video, load_mask_file)
 #endif
 #endif
 
-#if !defined(TRIMUI_SMART) && !defined(MIYOO_MINI) && !defined(TRIMUI_BRICK) && !defined(GKD_PIXEL2) && !defined(GKD_MINIPLUS)
+#if !defined(MMF)
 static int load_shader_file(const char *name)
 {
     int r = 0;
@@ -3295,7 +3007,7 @@ TEST(sdl2_video, enum_lang_file)
 }
 #endif
 
-#if defined(MIYOO_MINI) || defined(UT)
+#if defined(MMF) || defined(UT)
 static int get_mask_cnt(void)
 {
     char buf[MAX_PATH + 32] = { 0 };
@@ -3316,7 +3028,7 @@ TEST(sdl2_video, get_mask_cnt)
 #endif
 #endif
 
-#if !defined(MIYOO_MINI)
+#if !defined(MMF)
 static int get_shader_cnt(void)
 {
     char buf[MAX_PATH + 32] = { 0 };
@@ -3394,141 +3106,7 @@ TEST(sdl2_video, get_pen_cnt)
 }
 #endif
 
-#if defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK) || defined(UT)
-#if defined(UT)
-static int init_lcd_pixel2(void)
-#else
-static int init_lcd(void)
-#endif
-{
-    trace("call %s()\n", __func__);
-
-    myvideo.shm.buf = MAP_FAILED;
-    myvideo.shm.fd = shm_open(SHM_NAME, O_RDWR, 0777);
-    trace("shm fd=%d\n", myvideo.shm.fd);
-
-    if (myvideo.shm.fd < 0) {
-        error("failed to open shared memory\n");
-        return -1;
-    }
-
-    myvideo.shm.buf = (shm_buf_t *) mmap(NULL, sizeof(shm_buf_t), PROT_READ | PROT_WRITE, MAP_SHARED, myvideo.shm.fd, 0);
-    trace("shm buf=%p\n", myvideo.shm.buf);
-
-    if (myvideo.shm.buf == MAP_FAILED) {
-        error("failed to map shared memory\n");
-        return -1;
-    }
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, init_lcd_pixel2)
-{
-#if 1
-    init_lcd_pixel2();
-    TEST_PASS();
-#else
-    myvideo.shm.fd = -1;
-    myvideo.shm.buf = NULL;
-
-    TEST_ASSERT_EQUAL_INT(0, init_lcd_pixel2());
-    TEST_ASSERT_EQUAL_INT(1, !!myvideo.shm.fd);
-
-    munmap(myvideo.shm.buf, sizeof(shm_buf_t));
-    shm_unlink(SHM_NAME);
-#endif
-}
-#endif
-
-#if defined(UT)
-static int quit_lcd_pixel2(void)
-#else
-static int quit_lcd(void)
-#endif
-{
-    trace("call %s(myvideo.shm.buf=%p)\n", __func__, myvideo.shm.buf);
-
-    if (myvideo.shm.buf == MAP_FAILED) {
-        trace("shared memory needs to be allocated firstly\n");
-    }
-    else {
-        myvideo.shm.buf->valid = 1;
-        myvideo.shm.buf->cmd = SHM_CMD_QUIT;
-        trace("send SHM_CMD_QUIT\n");
-
-#if !defined(UT)
-        while (myvideo.shm.buf->valid) {
-            usleep(10);
-        }
-#endif
-
-        munmap(myvideo.shm.buf, sizeof(shm_buf_t));
-    }
-
-    if (myvideo.shm.fd > 0) {
-        shm_unlink(SHM_NAME);
-    }
-
-    myvideo.shm.buf = NULL;
-    myvideo.shm.fd = -1;
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, quit_lcd_pixel2)
-{
-    myvideo.shm.buf = MAP_FAILED;
-    TEST_ASSERT_EQUAL_INT(0, quit_lcd_pixel2());
-    TEST_ASSERT_NULL(myvideo.shm.buf);
-    TEST_ASSERT_EQUAL_INT(-1, myvideo.shm.fd);
-}
-#endif
-#endif
-
-#if defined(MIYOO_FLIP) || defined(UT)
-#if defined(UT)
-static int init_lcd_flip(void)
-#else
-static int init_lcd(void)
-#endif
-{
-    trace("call %s()\n", __func__);
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, init_lcd_flip)
-{
-    init_lcd_flip();
-    TEST_PASS();
-}
-#endif
-
-#if defined(UT)
-static int quit_lcd_flip(void)
-#else
-static int quit_lcd(void)
-#endif
-{
-    trace("call %s()\n", __func__);
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, quit_lcd_flip)
-{
-    quit_lcd_flip();
-    TEST_PASS();
-}
-#endif
-#endif
-
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897) || defined(UT)
+#if defined(XT897) || defined(UT)
 #if defined(UT)
 static int init_lcd_sfos(void)
 #else
@@ -3577,314 +3155,7 @@ TEST(sdl2_video, quit_lcd_sfos)
 #endif
 #endif
 
-#if defined(TRIMUI_SMART) || defined(UT)
-static int ion_alloc(int ion_fd, ion_alloc_info_t* info)
-{
-#if !defined(UT)
-    sunxi_phys_data spd = { 0 };
-    struct ion_fd_data ifd = { 0 };
-    struct ion_custom_data icd = { 0 };
-    struct ion_allocation_data iad = { 0 };
-#endif
-
-    trace("call %s(ion_fd=%d, info=%p)\n", __func__, ion_fd, info);
-
-    if ((ion_fd < 0) || (info == NULL)) {
-        error("invalid parameters\n");
-        return -1;
-    }
-
-#if !defined(UT)
-    iad.len = info->size;
-    iad.align = sysconf(_SC_PAGESIZE);
-    iad.heap_id_mask = ION_HEAP_TYPE_DMA_MASK;
-    iad.flags = 0;
-    ioctl(ion_fd, ION_IOC_ALLOC, &iad);
-
-    icd.cmd = ION_IOC_SUNXI_PHYS_ADDR;
-    icd.arg = (uintptr_t)&spd;
-    spd.handle = iad.handle;
-    ioctl(ion_fd, ION_IOC_CUSTOM, &icd);
-
-    ifd.handle = iad.handle;
-    ioctl(ion_fd, ION_IOC_MAP, &ifd);
-
-    info->handle = iad.handle;
-    info->fd = ifd.fd;
-    info->padd = (void*)spd.phys_addr;
-    info->vadd = mmap(0, info->size, PROT_READ | PROT_WRITE, MAP_SHARED, info->fd, 0);
-    trace("mmap padd=%p, vadd=%p, size=%d\n", info->padd, info->vadd, info->size);
-#endif
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, ion_alloc)
-{
-    TEST_ASSERT_EQUAL_INT(-1, ion_alloc(-1, NULL));
-    TEST_ASSERT_EQUAL_INT(0, ion_alloc(0xdead, (void *)0xdead));
-}
-#endif
-
-static int ion_free(int ion_fd, ion_alloc_info_t* info)
-{
-#if !defined(UT)
-    struct ion_handle_data ihd = { 0 };
-#endif
-
-    trace("call %s()\n", __func__);
-
-    if ((ion_fd < 0) || (info = NULL)) {
-        error("invalid paramaters\n");
-        return -1;
-    }
-
-#if !defined(UT)
-    if (info->vadd !=  MAP_FAILED) {
-        munmap(info->vadd, info->size);
-    }
-
-    if (info->fd > 0) {
-        close(info->fd);
-    }
-
-    ihd.handle = info->handle;
-    ioctl(ion_fd, ION_IOC_FREE, &ihd);
-
-    info->vadd = MAP_FAILED;
-    info->fd = -1;
-    ion_fd = -1;
-#endif
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, ion_free)
-{
-    TEST_ASSERT_EQUAL_INT(-1, ion_free(-1, NULL));
-    TEST_ASSERT_EQUAL_INT(0, ion_free(0xdead, (void *)0xdead));
-}
-#endif
-
-#if defined(UT)
-static int init_lcd_ion(void)
-#else
-static int init_lcd(void)
-#endif
-{
-    int x = 0;
-    int y = 0;
-    int cc = 0;
-    int ox = 32;
-    int oy = 24;
-    uint32_t *dst = NULL;
-
-#if !defined(UT)
-    int r = 0;
-    uint32_t args[4] = { 0, (uintptr_t)&myvideo.gfx.disp, 1, 0 };
-#endif
-
-    trace("call %s()\n", __func__);
-
-#if !defined(UT)
-    myvideo.fb.fd = open("/dev/fb0", O_RDWR);
-    if (myvideo.fb.fd < 0) {
-        error("failed to open /dev/fb0\n");
-        return -1;
-    }
-
-    myvideo.gfx.ion_fd = open("/dev/ion", O_RDWR);
-    if (myvideo.gfx.ion_fd < 0) {
-        error("failed to open /dev/ion\n");
-        return -1;
-    }
-
-    myvideo.gfx.mem_fd = open("/dev/mem", O_RDWR);
-    if (myvideo.gfx.mem_fd < 0) {
-        error("failed to open /dev/mem\n");
-        return -1;
-    }
-
-    myvideo.gfx.disp_fd = open("/dev/disp", O_RDWR);
-    if (myvideo.gfx.disp_fd < 0) {
-        error("failed to open /dev/disp\n");
-        return -1;
-    }
-
-    memset(&myvideo.gfx.disp, 0, sizeof(disp_layer_config));
-    memset(&myvideo.gfx.buf, 0, sizeof(disp_layer_config));
-    myvideo.gfx.mem = mmap(0, sysconf(_SC_PAGESIZE), PROT_READ | PROT_WRITE, MAP_SHARED, myvideo.gfx.mem_fd, OVL_V);
-    trace("map buffer=%p\n", myvideo.gfx.mem);
-
-    ioctl(myvideo.fb.fd, FBIO_WAITFORVSYNC, &r);
-
-    myvideo.gfx.disp.channel = DEF_FB_CH;
-    myvideo.gfx.disp.layer_id = DEF_FB_LAYER;
-    ioctl(myvideo.gfx.disp_fd, DISP_LAYER_GET_CONFIG, args);
-
-    myvideo.gfx.disp.enable = 0;
-    ioctl(myvideo.gfx.disp_fd, DISP_LAYER_SET_CONFIG, args);
-
-    myvideo.gfx.ion.size = ION_W * ION_H * 4 * 2;
-    ion_alloc(myvideo.gfx.ion_fd, &myvideo.gfx.ion);
-
-    myvideo.gfx.buf.channel = SCALER_CH;
-    myvideo.gfx.buf.layer_id = SCALER_LAYER;
-    myvideo.gfx.buf.enable = 1;
-    myvideo.gfx.buf.info.fb.format = DISP_FORMAT_ARGB_8888;
-    myvideo.gfx.buf.info.fb.addr[0] = (uintptr_t)myvideo.gfx.ion.padd;
-    myvideo.gfx.buf.info.fb.size[0].width = SCREEN_H;
-    myvideo.gfx.buf.info.fb.size[0].height = SCREEN_W;
-    myvideo.gfx.buf.info.mode = LAYER_MODE_BUFFER;
-    myvideo.gfx.buf.info.zorder = SCALER_ZORDER;
-    myvideo.gfx.buf.info.alpha_mode = 0;
-    myvideo.gfx.buf.info.alpha_value = 0;
-    myvideo.gfx.buf.info.screen_win.x = 0;
-    myvideo.gfx.buf.info.screen_win.y = 0;
-    myvideo.gfx.buf.info.screen_win.width  = SCREEN_H;
-    myvideo.gfx.buf.info.screen_win.height = SCREEN_W;
-    myvideo.gfx.buf.info.fb.pre_multiply = 0;
-    myvideo.gfx.buf.info.fb.crop.x = (uint64_t)0 << 32;
-    myvideo.gfx.buf.info.fb.crop.y = (uint64_t)0 << 32;
-    myvideo.gfx.buf.info.fb.crop.width  = (uint64_t)SCREEN_H << 32;
-    myvideo.gfx.buf.info.fb.crop.height = (uint64_t)SCREEN_W << 32;
-
-    args[1] = (uintptr_t)&myvideo.gfx.buf;
-    ioctl(myvideo.gfx.disp_fd, DISP_LAYER_SET_CONFIG, args);
-    ioctl(myvideo.fb.fd, FBIO_WAITFORVSYNC, &r);
-
-    if ((myconfig.layout.mode.sel != LAYOUT_MODE_N2) && (myconfig.layout.mode.sel != LAYOUT_MODE_N3)) {
-        myconfig.layout.mode.sel = LAYOUT_MODE_N2;
-    }
-
-    alloc_lcd_virtual_mem();
-#endif
-
-    cc = 0;
-    for (y = 0; y < NDS_H; y++) {
-        for (x = 0; x < NDS_W; x++) {
-            dst = (uint32_t *)myvideo.gfx.ion.vadd;
-            LUT_256x192_N20[cc] = (uintptr_t)(dst + ((((NDS_W - 1) - x) + ox) * SCREEN_H) + y + oy);
-            LUT_256x192_N30[cc] = (uintptr_t)(dst + ((((NDS_W - 1) - x)) * SCREEN_H) + y);
-
-            dst = ((uint32_t *)myvideo.gfx.ion.vadd) + (SCREEN_W * SCREEN_H);
-            LUT_256x192_N21[cc] = (uintptr_t)(dst + ((((NDS_W - 1) - x) + ox) * SCREEN_H) + y + oy);
-            LUT_256x192_N31[cc] = (uintptr_t)(dst + ((((NDS_W - 1) - x)) * SCREEN_H) + y);
-            cc+= 1;
-        }
-    }
-
-    resize_disp();
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, init_lcd_ion)
-{
-    myvideo.gfx.ion.vadd = 0;
-    memset(LUT_256x192_N20, 0, sizeof(LUT_256x192_N20));
-    memset(LUT_256x192_N30, 0, sizeof(LUT_256x192_N30));
-    memset(LUT_256x192_N21, 0, sizeof(LUT_256x192_N21));
-    memset(LUT_256x192_N31, 0, sizeof(LUT_256x192_N31));
-
-    TEST_ASSERT_EQUAL_INT(0, init_lcd_ion());
-    TEST_ASSERT_EQUAL_INT(1, !!LUT_256x192_N20[0]);
-    TEST_ASSERT_EQUAL_INT(1, !!LUT_256x192_N30[0]);
-    TEST_ASSERT_EQUAL_INT(1, !!LUT_256x192_N21[0]);
-    TEST_ASSERT_EQUAL_INT(1, !!LUT_256x192_N31[0]);
-}
-#endif
-
-#if defined(UT)
-static int quit_lcd_ion(void)
-#else
-static int quit_lcd(void)
-#endif
-{
-#if !defined(UT)
-    uint32_t args[4] = { 0, (uintptr_t)&myvideo.gfx.disp, 1, 0 };
-#endif
-
-    trace("call %s()\n", __func__);
-
-#if !defined(UT)
-    myvideo.gfx.buf.enable = 0;
-    myvideo.gfx.disp.enable = 0;
-    ioctl(myvideo.gfx.disp_fd, DISP_LAYER_SET_CONFIG, args);
-
-    args[1] = (uintptr_t)&myvideo.gfx.buf;
-    ioctl(myvideo.gfx.disp_fd, DISP_LAYER_SET_CONFIG, args);
-
-    myvideo.gfx.disp.enable = 1;
-    myvideo.gfx.disp.channel = DEF_FB_CH;
-    myvideo.gfx.disp.layer_id = DEF_FB_LAYER;
-    args[1] = (uintptr_t)&myvideo.gfx.disp;
-    ioctl(myvideo.gfx.disp_fd, DISP_LAYER_SET_CONFIG, args);
-
-    ion_free(myvideo.gfx.ion_fd, &myvideo.gfx.ion);
-    munmap(myvideo.gfx.mem, sysconf(_SC_PAGESIZE));
-    myvideo.gfx.mem = NULL;
-
-    close(myvideo.fb.fd);
-    close(myvideo.gfx.ion_fd);
-    close(myvideo.gfx.mem_fd);
-    close(myvideo.gfx.disp_fd);
-
-    myvideo.fb.fd = -1;
-    myvideo.gfx.ion_fd = -1;
-    myvideo.gfx.mem_fd = -1;
-    myvideo.gfx.disp_fd = -1;
-
-    free_lcd_virtual_mem();
-#endif
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, quit_lcd_ion)
-{
-    TEST_ASSERT_EQUAL_INT(0, quit_lcd_ion());
-}
-#endif
-
-int resize_disp(void)
-{
-#if !defined(UT)
-    int r = 0;
-    uint32_t args[4] = { 0, (uintptr_t)&myvideo.gfx.buf, 1, 0 };
-#endif
-
-    trace("call %s()\n", __func__);
-
-#if !defined(UT)
-    ioctl(myvideo.fb.fd, FBIO_WAITFORVSYNC, &r);
-    if (myconfig.layout.mode.sel == LAYOUT_MODE_N2) {
-        myvideo.gfx.buf.info.fb.crop.width  = ((uint64_t)SCREEN_H) << 32;
-        myvideo.gfx.buf.info.fb.crop.height = ((uint64_t)SCREEN_W) << 32;
-    }
-    else {
-        myvideo.gfx.buf.info.fb.crop.width  = ((uint64_t)NDS_H) << 32;
-        myvideo.gfx.buf.info.fb.crop.height = ((uint64_t)NDS_W) << 32;
-    }
-    ioctl(myvideo.gfx.disp_fd, DISP_LAYER_SET_CONFIG, args);
-    ioctl(myvideo.fb.fd, FBIO_WAITFORVSYNC, &r);
-#endif
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(sdl2_video, resize_disp)
-{
-    TEST_ASSERT_EQUAL_INT(0, resize_disp());
-}
-#endif
-#endif
-
-#if defined(MIYOO_MINI) || defined(UT)
+#if defined(MMF) || defined(UT)
 #if defined(UT)
 static int init_lcd_gfx(void)
 #else
@@ -4141,46 +3412,23 @@ TEST(sdl2_video, draw_touch_pen)
 
 int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
 {
-#if !defined(TRIMUI_SMART) && !defined(UT)
+#if !defined(UT)
     int cur_filter = myconfig.filter;
 #endif
 
     int cur_mode_sel = myconfig.layout.mode.sel;
 
-#if defined(TRIMUI_SMART)
-    int x = 0;
-    int y = 0;
-    int sw = srt.w;
-    int sh = srt.h;
-    uint32_t *dst = NULL;
-    uint32_t *src = (uint32_t *)pixels;
-#endif
-
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     int copy_mem = 1;
     MI_U16 fence = 0;
     int rgb565 = (pitch / srt.w) == 2 ? 1 : 0;
 #endif
 
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
-    int tex = (id >= 0) ? id : TEXTURE_TMP;
-#endif
-
-#if defined(MIYOO_FLIP)
-    float w = SCREEN_W;
-    float h = SCREEN_H;
-#endif
-
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     const float max_w = WL_WIN_H;
     const float max_h = WL_WIN_W;
-#if defined(MOTO_XT897)
     const int scale_w = 720;
     const int scale_h = 540;
-#else
-    const int scale_w = 1440;
-    const int scale_h = 1080;
-#endif
     const int margin_w = (max_w - scale_w) / 2.0;
 #endif
 
@@ -4212,186 +3460,13 @@ int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
     }
 
     if (myvideo.menu.sdl2.enable || myvideo.menu.drastic.enable) {
-#if !defined(TRIMUI_SMART) && !defined(UT)
+#if !defined(UT)
         cur_filter = FILTER_BLUR;
         cur_mode_sel = LAYOUT_MODE_N3;
 #endif
     }
 
-#if defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
-    trace("myvideo.shm.buf=%p\n", myvideo.shm.buf);
-
-    if (myvideo.shm.buf == MAP_FAILED) {
-        error("myvideo.shm.buf is NULL\n");
-        return 0;
-    }
-
-    myvideo.shm.buf->srt.x = srt.x;
-    myvideo.shm.buf->srt.y = srt.y;
-    myvideo.shm.buf->srt.w = srt.w;
-    myvideo.shm.buf->srt.h = srt.h;
-
-    myvideo.shm.buf->drt.x = drt.x;
-    myvideo.shm.buf->drt.y = drt.y;
-    myvideo.shm.buf->drt.w = drt.w;
-    myvideo.shm.buf->drt.h = drt.h;
-
-    memcpy(myvideo.shm.buf->buf, pixels, srt.h * pitch);
-
-    myvideo.shm.buf->cmd = SHM_CMD_FLUSH;
-    myvideo.shm.buf->len = srt.h * pitch;
-    myvideo.shm.buf->tex = tex;
-    myvideo.shm.buf->pitch = pitch;
-    myvideo.shm.buf->alpha = 0;
-    if ((cur_mode_sel == LAYOUT_MODE_N0) ||
-        (cur_mode_sel == LAYOUT_MODE_N1))
-    {
-        myvideo.shm.buf->alpha = myconfig.layout.swin.alpha;
-    }
-    myvideo.shm.buf->layout = cur_mode_sel;
-    myvideo.shm.buf->filter = cur_filter;
-    trace(
-        "send SHM_CMD_FLUSH, tex=%d, layout=%d, pitch=%d, alpha=%d\n",
-        tex,
-        myconfig.layout.mode.sel,
-        pitch,
-        myconfig.layout.swin.alpha
-    );
-
-    myvideo.shm.buf->valid = 1;
-    __clear_cache(
-        (uint8_t *)myvideo.shm.buf,
-        (uint8_t *)myvideo.shm.buf + sizeof(shm_buf_t)
-    );
-
-    while (myvideo.shm.buf->valid) {
-        usleep(10);
-    }
-#endif
-
-#if defined(MIYOO_FLIP)
-    if ((id != -1) &&
-        ((cur_mode_sel == LAYOUT_MODE_B1) ||
-        (cur_mode_sel == LAYOUT_MODE_B3)))
-    {
-        fg_vertices[5] = (((float)drt.x / w) - 0.5) * 2.0;
-        fg_vertices[6] = (((float)drt.y / h) - 0.5) * -2.0;
-
-        fg_vertices[10] = fg_vertices[5];
-        fg_vertices[11] = (((float)(drt.y + drt.w) / h) - 0.5) * -2.0;
-
-        fg_vertices[15] = (((float)(drt.x + drt.h) / w) - 0.5) * 2.0;
-        fg_vertices[16] = fg_vertices[11];
-
-        fg_vertices[0] = fg_vertices[15];
-        fg_vertices[1] = fg_vertices[6];
-    }
-    else if ((id != -1) &&
-        ((cur_mode_sel == LAYOUT_MODE_B0) ||
-        (cur_mode_sel == LAYOUT_MODE_B2)))
-    {
-        fg_vertices[15] = (((float)drt.x / w) - 0.5) * 2.0;
-        fg_vertices[16] = (((float)drt.y / h) - 0.5) * -2.0;
-
-        fg_vertices[0] = fg_vertices[15];
-        fg_vertices[1] = (((float)(drt.y + drt.w) / h) - 0.5) * -2.0;
-
-        fg_vertices[5] = (((float)(drt.x + drt.h) / w) - 0.5) * 2.0;
-        fg_vertices[6] = fg_vertices[1];
-
-        fg_vertices[10] = fg_vertices[5];
-        fg_vertices[11] = fg_vertices[16];
-    }
-    else {
-        fg_vertices[0] = (((float)drt.x / w) - 0.5) * 2.0;
-        fg_vertices[1] = (((float)drt.y / h) - 0.5) * -2.0;
-
-        fg_vertices[5] = fg_vertices[0];
-        fg_vertices[6] = (((float)(drt.y + drt.h) / h) - 0.5) * -2.0;
-
-        fg_vertices[10] = (((float)(drt.x + drt.w) / w) - 0.5) * 2.0;
-        fg_vertices[11] = fg_vertices[6];
-
-        fg_vertices[15] = fg_vertices[10];
-        fg_vertices[16] = fg_vertices[1];
-    }
-
-    if (tex == TEXTURE_TMP) {
-        glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[tex]);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexImage2D(
-            GL_TEXTURE_2D,
-            0,
-            GL_RGBA,
-            srt.w,
-            srt.h,
-            0,
-            GL_RGBA,
-            GL_UNSIGNED_BYTE,
-            pixels
-        );
-    }
-
-    if (((cur_mode_sel == LAYOUT_MODE_N0) || (cur_mode_sel == LAYOUT_MODE_N1)) &&
-        (tex == TEXTURE_LCD0))
-    {
-        glUniform1f(
-            myvideo.egl.frag.alpha,
-            1.0 - ((float)myconfig.layout.swin.alpha / 10.0)
-        );
-
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        glEnable(GL_BLEND);
-    }
-    else {
-        glUniform1f(myvideo.egl.frag.alpha, 1.0);
-    }
-
-    if (cur_filter == FILTER_PIXEL) {
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    }
-    else {
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    }
-
-    trace("texture id=%d\n", tex);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[tex]);
-    glVertexAttribPointer(
-        myvideo.egl.vert.tex_pos,
-        3,
-        GL_FLOAT,
-        GL_FALSE,
-        5 * sizeof(GLfloat),
-        fg_vertices
-    );
-
-    glVertexAttribPointer(
-        myvideo.egl.vert.tex_coord,
-        2,
-        GL_FLOAT,
-        GL_FALSE,
-        5 * sizeof(GLfloat),
-        &fg_vertices[3]
-    );
-
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, vert_indices);
-
-    if (((cur_mode_sel == LAYOUT_MODE_N0) || (cur_mode_sel == LAYOUT_MODE_N1)) &&
-        (tex == TEXTURE_LCD0))
-    {
-        glUniform1f(myvideo.egl.frag.alpha, 0.0);
-        glDisable(GL_BLEND);
-    }
-    else {
-        glUniform1f(myvideo.egl.frag.alpha, 1.0);
-    }
-#endif
-
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     if ((myvideo.menu.sdl2.enable) || (myvideo.menu.drastic.enable)) {
         if ((srt.w == LAYOUT_BG_W) && (srt.h == LAYOUT_BG_H)) {
             drt.x = margin_w;
@@ -4466,9 +3541,7 @@ int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
     }
 
     if ((!myvideo.menu.sdl2.enable && !myvideo.menu.drastic.enable) &&
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
         ((cur_mode_sel == LAYOUT_MODE_N0) || (cur_mode_sel == LAYOUT_MODE_N1)) &&
-#endif
         (id == TEXTURE_LCD0))
     {
         glUniform1f(
@@ -4526,126 +3599,7 @@ int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
     }
 #endif
 
-#if defined(TRIMUI_SMART)
-    if ((pitch / srt.w) != 4) {
-        error("only support in ARGB8888 format\n");
-        return -1;
-    }
-
-    if((srt.w == NDS_W) && (srt.h == NDS_H)) {
-        trace("copy pixels by using LUT method for resolution of %dx%d\n", srt.w, srt.h);
-
-        if (cur_mode_sel == LAYOUT_MODE_N2) {
-            dst = myvideo.fb.flip ? LUT_256x192_N21 : LUT_256x192_N20;
-        }
-        else {
-            dst = myvideo.fb.flip ? LUT_256x192_N31 : LUT_256x192_N30;
-        }
-
-        asm volatile (
-            "1:  vldmia %0!, {q0-q7}   ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s0, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s1, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s2, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s3, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s4, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s5, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s6, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s7, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s8, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s9, [r8]         ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s10, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s11, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s12, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s13, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s14, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s15, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s16, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s17, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s18, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s19, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s20, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s21, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s22, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s23, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s24, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s25, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s26, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s27, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s28, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s29, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s30, [r8]        ;"
-            "    ldr r8, [%1], #4      ;"
-            "    vstr s31, [r8]        ;"
-            "    subs %2, #1            ;"
-            "    bne 1b                 ;"
-            :
-            : "r"(src), "r"(dst), "r"(8 * NDS_H)
-            : "r8", "q0", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "memory", "cc"
-        );
-    }
-    else if ((srt.w == SCREEN_W) && (srt.h == SCREEN_H)) {
-        trace("copy pixels for resolution of %dx%d\n", srt.w, srt.h);
-
-        dst = ((uint32_t *)myvideo.gfx.ion.vadd) + (SCREEN_W * SCREEN_H * myvideo.fb.flip);
-        for (y = 0; y < sh; y++) {
-            for (x = 0; x < sw; x++) {
-                dst[(((sw - 1) - x) * SCREEN_H) + y] = *src++;
-            }
-        }
-    }
-    else if ((srt.w == LAYOUT_BG_W) && (srt.h == LAYOUT_BG_H)) {
-        trace("copy layout pixels for resolution of %dx%d\n", srt.w, srt.h);
-
-        sw = SCREEN_W;
-        sh = SCREEN_H;
-        dst = ((uint32_t *)myvideo.gfx.ion.vadd) + (SCREEN_W * SCREEN_H * myvideo.fb.flip);
-        for (y = 0; y < sh; y++) {
-            for (x = 0; x < sw; x++) {
-                dst[(((sw - 1) - x) * SCREEN_H) + y] = *src;
-                src += 2;
-            }
-            src += srt.w;
-        }
-    }
-    else {
-        error("not support in resolution (src:%xx%d, dst:%dx%d)\n", srt.w, srt.h, drt.w, drt.h);
-        return -1;
-    }
-#endif
-
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     myvideo.gfx.src.surf.phyAddr = NULL;
     if (pixels == myvideo.lcd.virt_addr[0][0]) {
         myvideo.gfx.src.surf.phyAddr = myvideo.lcd.phy_addr[0][0];
@@ -5282,46 +4236,17 @@ TEST(sdl2_video, flush_lcd)
 
 static int flip_lcd(void)
 {
-#if defined(TRIMUI_SMART)
-    int r = 0;
-#endif
-
     trace("call %s()\n", __func__);
 
-#if defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
-    myvideo.shm.buf->cmd = SHM_CMD_FLIP;
-    trace("send SHM_CMD_FLIP\n");
-
-    myvideo.shm.buf->valid = 1;
-    __clear_cache((uint8_t *)myvideo.shm.buf, (uint8_t *)myvideo.shm.buf + sizeof(shm_buf_t));
-    while (myvideo.shm.buf->valid) {
-        usleep(10);
-    }
-#endif
-
-#if defined(MIYOO_FLIP) || defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
     eglSwapBuffers(myvideo.egl.display, myvideo.egl.surface);
 
-#if defined(MIYOO_FLIP) 
-    myvideo.drm.bo = gbm_surface_lock_front_buffer(myvideo.drm.gs);
-    drmModeAddFB(myvideo.drm.fd, SCREEN_W, SCREEN_H, 24, 32, gbm_bo_get_stride(myvideo.drm.bo), gbm_bo_get_handle(myvideo.drm.bo).u32, (uint32_t *)&myvideo.drm.fb);
-    drmModeSetCrtc(myvideo.drm.fd, myvideo.drm.crtc->crtc_id, myvideo.drm.fb, 0, 0, (uint32_t *)myvideo.drm.conn, 1, &myvideo.drm.crtc->mode);
-    if (myvideo.drm.pre_bo) {
-        drmModeRmFB(myvideo.drm.fd, myvideo.drm.pre_fb);
-        gbm_surface_release_buffer(myvideo.drm.gs, myvideo.drm.pre_bo);
-    }
-    myvideo.drm.pre_bo = myvideo.drm.bo;
-    myvideo.drm.pre_fb = myvideo.drm.fb;
-#endif
-
     if (myvideo.layout.bg) {
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
         if (myconfig.layout.mode.sel < LAYOUT_MODE_C0) {
-#endif
             trace("draw bg image\n");
 
             glActiveTexture(GL_TEXTURE0);
-            glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[TEXTURE_BG]);
+            glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[TEXTURE_BORDER]);
             glVertexAttribPointer(
                 myvideo.egl.vert.tex_pos,
                 3,
@@ -5341,7 +4266,7 @@ static int flip_lcd(void)
             );
 
             glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, vert_indices);
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
         }
         else {
             glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
@@ -5351,16 +4276,9 @@ static int flip_lcd(void)
     }
 #endif
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     ioctl(myvideo.fb.fd, FBIOPAN_DISPLAY, &myvideo.fb.var_info);
     myvideo.fb.var_info.yoffset ^= SCREEN_H;
-#endif
-
-#if defined(TRIMUI_SMART)
-    myvideo.gfx.buf.info.fb.addr[0] = (uintptr_t)((uint32_t *)myvideo.gfx.ion.padd + (SCREEN_W * SCREEN_H * myvideo.fb.flip));
-    myvideo.gfx.mem[OVL_V_TOP_LADD0 >> 2] = myvideo.gfx.buf.info.fb.addr[0];
-    ioctl(myvideo.fb.fd, FBIO_WAITFORVSYNC, &r);
-    myvideo.fb.flip ^= 1;
 #endif
 
     return 0;
@@ -5595,16 +4513,6 @@ int load_touch_pen(void)
         return r;
     }
 
-#if defined(MIYOO_FLIP)
-    glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[TEXTURE_PEN]);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, t->w, t->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, t->pixels);
-#endif
-
     if (myvideo.cvt) {
         myvideo.touch.pen = SDL_ConvertSurface(t, myvideo.cvt->format, 0);
         SDL_FreeSurface(t);
@@ -5762,10 +4670,6 @@ int load_menu_res(void)
     myvideo.menu.line_h = (float)get_font_height("X") * 1.25;
 #endif
 
-#if defined(TRIMUI_SMART)
-    myvideo.menu.line_h = 30;
-#endif
-
     myvideo.menu.sdl2.bg = load_menu_img(SDL2_MENU_BG_FILE, 0);
     myvideo.menu.sdl2.cursor = load_menu_img(SDL2_MENU_CURSOR_FILE, 1);
 
@@ -5851,7 +4755,7 @@ static int load_bg_image(void)
         w = myvideo.layout.mode[cur_mode_sel].bg[cur_bg_sel].w;
         h = myvideo.layout.mode[cur_mode_sel].bg[cur_bg_sel].h;
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
         w = WL_WIN_H;
         h = WL_WIN_W;
 #endif
@@ -5883,17 +4787,12 @@ static int load_bg_image(void)
         );
 
         if (myvideo.layout.mode[cur_mode_sel].bg[cur_bg_sel].path[0]) {
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
             SDL_Rect srt = { 0, 0, LAYOUT_BG_W, LAYOUT_BG_H };
             SDL_Rect drt = { 0 };
             SDL_Surface *scale = NULL;
-#if defined(MOTO_XT897)
             const int scale_w = 720;
             const int scale_h = 540;
-#else
-            const int scale_w = 1440;
-            const int scale_h = 1080;
-#endif
 #endif
 
             snprintf(
@@ -5916,7 +4815,7 @@ static int load_bg_image(void)
             SDL_BlitSurface(t, NULL, myvideo.layout.bg, NULL);
             SDL_FreeSurface(t);
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
             if (myconfig.layout.mode.sel <= LAYOUT_MODE_B3) {
                 scale = SDL_CreateRGBSurface(SDL_SWSURFACE, scale_w, scale_h, 32, 0, 0, 0, 0);
                 if (scale) {
@@ -5955,15 +4854,15 @@ static int load_bg_image(void)
         trace("same as previous bg image, do nothing\n");
     }
 
-#if defined(TRIMUI_SMART) || defined(UT)
+#if defined(UT)
     if (myconfig.layout.mode.sel == LAYOUT_MODE_N3) {
         return 0;
     }
 #endif
 
     if (myvideo.layout.bg) {
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000) || defined(MIYOO_FLIP)
-        glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[TEXTURE_BG]);
+#if defined(XT897)
+        glBindTexture(GL_TEXTURE_2D, myvideo.egl.texture[TEXTURE_BORDER]);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glTexImage2D(
             GL_TEXTURE_2D,
@@ -5979,36 +4878,14 @@ static int load_bg_image(void)
 
 #endif
 
-#if defined(MIYOO_MINI) || defined(TRIMUI_BRICK) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(MIYOO_FLIP)
+#if defined(MMF)
         flush_lcd(
-            TEXTURE_BG,
+            TEXTURE_BORDER,
             myvideo.layout.bg->pixels,
             myvideo.layout.bg->clip_rect,
             myvideo.layout.bg->clip_rect,
             myvideo.layout.bg->pitch
         );
-#endif
-
-#if defined(TRIMUI_SMART)
-        int x = 0;
-        int y = 0;
-        int z = 0;
-        uint32_t *dst = NULL;
-        uint32_t *src = NULL;
-
-        ioctl(myvideo.fb.fd, FBIO_WAITFORVSYNC, &z);
-        for (z = 0; z < 2; z++) {
-            src = (uint32_t *)myvideo.layout.bg->pixels;
-            dst = (uint32_t *)myvideo.gfx.ion.vadd + (SCREEN_W * SCREEN_H * z);
-            for (y = 0; y < SCREEN_H; y++) {
-                for (x = 0; x < SCREEN_W; x++) {
-                    dst[(((SCREEN_W - 1) - x) * SCREEN_H) + y] = *src;
-                    src += 2;
-                }
-                src += LAYOUT_BG_W;
-            }
-        }
-        ioctl(myvideo.fb.fd, FBIO_WAITFORVSYNC, &z);
 #endif
     }
 
@@ -6116,7 +4993,7 @@ VideoBootStrap NDS_bootstrap = {
 
 static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h)
 {
-#if defined(MOTO_XT897)
+#if defined(XT897)
     const float scale = 1.125;
     const int max_w = WL_WIN_H;
     const int max_h = WL_WIN_W;
@@ -6124,14 +5001,6 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
     const int scale_h = 540;
     const int margin_w = (max_w - scale_w) >> 1;
     const int bm_h = 480;
-#elif defined(FXTEC_QX1000)
-    const float scale = 2.25;
-    const int max_w = WL_WIN_H;
-    const int max_h = WL_WIN_W;
-    const int scale_w = 1440;
-    const int scale_h = 1080;
-    const int margin_w = (max_w - scale_w) >> 1;
-    const int bm_h = 960;
 #endif
 
     trace("call %s(mode=%d, cur_bg=%d, fname=%p, w=%d, h=%d)\n",
@@ -6149,34 +5018,7 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         sizeof(SDL_Rect) * 2
     );
 
-#if defined(TRIMUI_SMART)
-    switch (mode) {
-    case LAYOUT_MODE_N2:
-        myvideo.layout.mode[mode].screen[0].x = 32;
-        myvideo.layout.mode[mode].screen[0].y = 24;
-        myvideo.layout.mode[mode].screen[0].w = NDS_W;
-        myvideo.layout.mode[mode].screen[0].h = NDS_H;
-
-        myvideo.layout.mode[mode].screen[1].x = 32;
-        myvideo.layout.mode[mode].screen[1].y = 24;
-        myvideo.layout.mode[mode].screen[1].w = NDS_W;
-        myvideo.layout.mode[mode].screen[1].h = NDS_H;
-        break;
-    case LAYOUT_MODE_N3:
-        myvideo.layout.mode[mode].screen[0].x = 0;
-        myvideo.layout.mode[mode].screen[0].y = 0;
-        myvideo.layout.mode[mode].screen[0].w = NDS_W;
-        myvideo.layout.mode[mode].screen[0].h = NDS_H;
-
-        myvideo.layout.mode[mode].screen[1].x = 0;
-        myvideo.layout.mode[mode].screen[1].y = 0;
-        myvideo.layout.mode[mode].screen[1].w = NDS_W;
-        myvideo.layout.mode[mode].screen[1].h = NDS_H;
-        break;
-    }
-#endif
-
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     myvideo.layout.mode[mode].screen[0].x *= scale;
     myvideo.layout.mode[mode].screen[0].y *= scale;
     myvideo.layout.mode[mode].screen[0].w *= scale;
@@ -6233,7 +5075,6 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         myvideo.layout.mode[mode].screen[1].h = max_w >> 1;
         break;
     case LAYOUT_MODE_C0:
-#if defined(MOTO_XT897)
         myvideo.layout.mode[mode].screen[0].x = 0;
         myvideo.layout.mode[mode].screen[0].y = (540 - 442) / 2;
         myvideo.layout.mode[mode].screen[0].w = 588;
@@ -6243,14 +5084,8 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         myvideo.layout.mode[mode].screen[1].y = (540 - 278) / 2;
         myvideo.layout.mode[mode].screen[1].w = 372;
         myvideo.layout.mode[mode].screen[1].h = 278;
-#else
-        myvideo.layout.mode[mode].screen[0].x = margin_w;
-
-        myvideo.layout.mode[mode].screen[1].x = margin_w;
-#endif
         break;
     case LAYOUT_MODE_C1:
-#if defined(MOTO_XT897)
         myvideo.layout.mode[mode].screen[1].x = 0;
         myvideo.layout.mode[mode].screen[1].y = 90;
         myvideo.layout.mode[mode].screen[1].w = 480;
@@ -6260,19 +5095,6 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         myvideo.layout.mode[mode].screen[0].y = 90;
         myvideo.layout.mode[mode].screen[0].w = 480;
         myvideo.layout.mode[mode].screen[0].h = 360;
-#endif
-
-#if defined(FXTEC_QX1000)
-        myvideo.layout.mode[mode].screen[0].x = 0;
-        myvideo.layout.mode[mode].screen[0].y = 135;
-        myvideo.layout.mode[mode].screen[0].w = 1080;
-        myvideo.layout.mode[mode].screen[0].h = 810;
-
-        myvideo.layout.mode[mode].screen[1].x = 1080;
-        myvideo.layout.mode[mode].screen[1].y = 135;
-        myvideo.layout.mode[mode].screen[1].w = 1080;
-        myvideo.layout.mode[mode].screen[1].h = 810;
-#endif
         break;
     default:
         myvideo.layout.mode[mode].screen[0].x =
@@ -6370,19 +5192,13 @@ static int free_layout_mode(void)
     myvideo.layout.max_mode = 0;
     memset(myvideo.layout.mode, 0, sizeof(myvideo.layout.mode));
 
-#if defined(TRIMUI_SMART)
-    add_layout_mode(LAYOUT_MODE_N3, 0, NULL, 0, 0);
-#endif
-
-#if !defined(TRIMUI_SMART)
     add_layout_mode(LAYOUT_MODE_N0, 0, NULL, 0, 0);
     add_layout_mode(LAYOUT_MODE_N1, 0, NULL, 0, 0);
     add_layout_mode(LAYOUT_MODE_N3, 0, NULL, 0, 0);
     add_layout_mode(LAYOUT_MODE_B2, 0, NULL, 0, 0);
     add_layout_mode(LAYOUT_MODE_B3, 0, NULL, 0, 0);
-#endif
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     add_layout_mode(LAYOUT_MODE_C0, 0, NULL, 0, 0);
     add_layout_mode(LAYOUT_MODE_C1, 0, NULL, 0, 0);
 #endif
@@ -6494,7 +5310,7 @@ static int init_device(void)
         0
     );
 
-#if !defined(MIYOO_MINI)
+#if !defined(MMF)
     myvideo.max_shader = get_shader_cnt();
 #endif
 
@@ -6511,21 +5327,9 @@ static int init_device(void)
     load_menu_res();
     load_touch_pen();
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     myvideo.layout.mask.sel = -1;
     myvideo.layout.mask.max_cnt = get_mask_cnt();
-#endif
-
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
-    if (myconfig.cpu_core <= 0) {
-        myconfig.cpu_core = INIT_CPU_CORE;
-    }
-
-    if (myconfig.cpu_core >= MAX_CPU_CORE) {
-        myconfig.cpu_core = INIT_CPU_CORE;
-    }
-
-    set_cpu_core(myconfig.cpu_core);
 #endif
 
 #if !defined(UT)
@@ -6538,60 +5342,32 @@ static int init_device(void)
 
     r = 0;
 
-#if !defined(NDS_ARM64)
     trace("hook prehook_malloc\n");
     r |= add_prehook(myhook.fun.malloc, prehook_malloc, NULL);
     trace("hook prehook_realloc\n");
     r |= add_prehook(myhook.fun.realloc, prehook_realloc, NULL);
     trace("hook prehook_free\n");
     r |= add_prehook(myhook.fun.free, prehook_free, NULL);
-#endif
-
     trace("hook prehook_select_quit\n");
     r |= add_prehook(myhook.fun.select_quit, prehook_select_quit, NULL);
     trace("hook prehook_print_string\n");
     r |= add_prehook(myhook.fun.print_string, prehook_print_string, NULL);
-
-#if defined(NDS_ARM64)
-    trace("hook prehook_print_string_ext\n");
-    r |= add_prehook(myhook.fun.print_string_ext, prehook_print_string_ext, NULL);
-#endif
-
     trace("hook prehook_update_screen\n");
     r |= add_prehook(myhook.fun.update_screen, prehook_update_screen, NULL);
     trace("hook prehook_blit_screen_menu\n");
     r |= add_prehook(myhook.fun.blit_screen_menu, prehook_blit_screen_menu, NULL);
     trace("hook prehook_platform_get_input\n");
     r |= add_prehook(myhook.fun.platform_get_input, prehook_platform_get_input, NULL);
-
-#if !defined(NDS_ARM64)
     trace("hook prehook_savestate_pre\n");
     r |= add_prehook(myhook.fun.savestate_pre, prehook_savestate_pre, NULL);
     trace("hook prehook_savestate_post\n");
     r |= add_prehook(myhook.fun.savestate_post, prehook_savestate_post, NULL);
-#endif
-
-#if defined(NDS_ARM64)
-    if (r) {
-        system("touch rerun");
-        error("must rerun drastic after patched\n");
-        exit(-1);
-    }
-#endif
 
     pthread_create(&myvideo.thread.id, NULL, video_handler, NULL);
 
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
     pthread_create(&myvideo.wl.thread.id, NULL, wl_disp_handler, NULL);
 #endif
-
-    strncpy(buf, myconfig.home, sizeof(buf));
-    strcat(buf, "/");
-    strcat(buf, BIOS_PATH);
-    trace("drop bios files to \"%s\"\n", buf);
-    if (drop_bios_files(buf) < 0) {
-        r = -1;
-    }
 
     if (myconfig.layout.mode.sel > myvideo.layout.max_mode) {
         myconfig.layout.mode.sel = 0;
@@ -6802,12 +5578,7 @@ static const char* LAYOUT_MODE_STR0[] = {
     "480x320", // B2
     "480x320", // B3
 
-#if defined(MOTO_XT897)
-    "640x480", // C0
-    "512x384", // C1
-#endif
-
-#if defined(FXTEC_QX1000)
+#if defined(XT897)
     "640x480", // C0
     "512x384", // C1
 #endif
@@ -6835,12 +5606,7 @@ static const char *LAYOUT_MODE_STR1[] = {
     "480x320", // B2
     "480x320", // B3
 
-#if defined(MOTO_XT897)
-    "240x180", // C0
-    "480x360", // C1
-#endif
-
-#if defined(FXTEC_QX1000)
+#if defined(XT897)
     "240x180", // C0
     "480x360", // C1
 #endif
@@ -6863,41 +5629,6 @@ static const char *BIND_HOTKEY_STR[] = {
     "MENU",
     "SELECT"
 };
-
-#if defined(MIYOO_FLIP)
-static const char *JOY_MODE_STR[] = {
-    "DISABLE",
-    "D-PAD",
-    "TOUCH",
-    "CUSTOM KEY"
-};
-
-#if defined(MIYOO_FLIP)
-static const char *RJOY_MODE_STR[] = {
-    "DISABLE",
-    "4-BTN",
-    "TOUCH",
-    "CUSTOM KEY"
-};
-#endif
-
-static const char *JOY_CUST_KEY_STR[] = {
-    "UP",
-    "DOWN",
-    "LEFT",
-    "RIGHT",
-    "A",
-    "B",
-    "X",
-    "Y",
-    "L1",
-    "R1",
-    "L2",
-    "R2",
-    "SELECT",
-    "START"
-};
-#endif
 
 static int lang_next(void)
 {
@@ -6947,16 +5678,13 @@ TEST(sdl2_video, lang_prev)
 
 typedef enum {
     MENU_LANG = 0,
-
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
     MENU_CPU,
-#endif
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     MENU_MASK,
 #endif
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     MENU_SHADER,
 #endif
 
@@ -6973,41 +5701,19 @@ typedef enum {
     MENU_AUTO_STATE,
     MENU_SHOW_CURSOR,
     MENU_FAST_FORWARD,
-
-#if defined(MIYOO_FLIP)
-    MENU_JOY_MODE,
-    MENU_JOY_CUST_KEY0,
-    MENU_JOY_CUST_KEY1,
-    MENU_JOY_CUST_KEY2,
-    MENU_JOY_CUST_KEY3,
-    MENU_JOY_DZONE,
-#endif
-
-#if defined(MIYOO_FLIP)
-    MENU_RJOY_MODE,
-    MENU_RJOY_CUST_KEY0,
-    MENU_RJOY_CUST_KEY1,
-    MENU_RJOY_CUST_KEY2,
-    MENU_RJOY_CUST_KEY3,
-    MENU_RJOY_DZONE,
-#endif
-
     MENU_LOG_LEVEL,
     MENU_LAST,
 } menu_list_t;
 
 static const char *MENU_LIST_STR[] = {
     "LANGUAGE",
-
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
     "CPU CORE",
-#endif
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     "MASK",
 #endif
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     "SHADER",
 #endif
 
@@ -7024,24 +5730,6 @@ static const char *MENU_LIST_STR[] = {
     "AUTO SAVESTATE",
     "SHOW CURSOR",
     "FAST FORWARD",
-
-#if defined(MIYOO_FLIP)
-    "L JOY MODE",
-    "  JOY UP",
-    "  JOY DOWN",
-    "  JOY LEFT",
-    "  JOY RIGHT",
-    "L JOY DEAD ZONE",
-#endif
-#if defined(MIYOO_FLIP)
-    "R JOY MODE",
-    "  JOY UP",
-    "  JOY DOWN",
-    "  JOY LEFT",
-    "  JOY RIGHT",
-    "R JOY DEAD ZONE",
-#endif
-
     "DEBUG LOG"
 };
 
@@ -7457,7 +6145,7 @@ static int draw_small_win(int sx, int sy, uint32_t mode, SDL_Surface *surf)
         rt.y = sy;
         SDL_FillRect(surf, &rt, SDL_MapRGB(surf->format, 0x80, 0x00, 0x00));
         break;
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     case LAYOUT_MODE_C0:
         rt.x = sx;
         rt.y = sy;
@@ -7536,7 +6224,7 @@ static int apply_sdl2_menu_setting(int cur_sel, int right_key, int is_lr)
 {
     trace("call %s(cur_sel=%d, right_key=%d)\n", __func__, cur_sel, right_key);
 
-#if !defined(MIYOO_MINI)
+#if !defined(MMF)
     if (myconfig.shader >= myvideo.max_shader) {
         myconfig.shader = 0;
     }
@@ -7551,7 +6239,6 @@ static int apply_sdl2_menu_setting(int cur_sel, int right_key, int is_lr)
             lang_prev();
         }
         break;
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
     case MENU_CPU:
         if (right_key) {
             if (myconfig.cpu_core < MAX_CPU_CORE) {
@@ -7564,7 +6251,6 @@ static int apply_sdl2_menu_setting(int cur_sel, int right_key, int is_lr)
             }
         }
         break;
-#endif
     case MENU_BIND_HOTKEY:
         myconfig.hotkey = right_key ? HOTKEY_BIND_SELECT : HOTKEY_BIND_MENU;
         break;
@@ -7638,7 +6324,7 @@ static int apply_sdl2_menu_setting(int cur_sel, int right_key, int is_lr)
             }
         }
         break;
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     case MENU_MASK:
         if (right_key) {
             if (myvideo.layout.mask.max_cnt && (myvideo.layout.mask.sel < (myvideo.layout.mask.max_cnt - 1))) {
@@ -7655,7 +6341,7 @@ static int apply_sdl2_menu_setting(int cur_sel, int right_key, int is_lr)
         break;
 #endif
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     case MENU_SHADER:
         if (right_key) {
             if (myvideo.max_shader && (myconfig.shader < (myvideo.max_shader - 1))) {
@@ -7717,109 +6403,6 @@ static int apply_sdl2_menu_setting(int cur_sel, int right_key, int is_lr)
             }
         }
         break;
-#if defined(MIYOO_FLIP)
-    case MENU_JOY_MODE:
-        if (right_key) {
-            if (myconfig.joy.mode < MYJOY_MODE_LAST) {
-                myconfig.joy.mode += 1;
-            }
-        }
-        else {
-            if (myconfig.joy.mode > 0) {
-                myconfig.joy.mode -= 1;
-            }
-        }
-
-        if (myconfig.joy.mode == MYJOY_MODE_TOUCH) {
-            if (myevent.mode == NDS_TOUCH_MODE) {
-                myevent.mode = NDS_KEY_MODE;
-            }
-        }
-        break;
-    case MENU_JOY_CUST_KEY0:
-    case MENU_JOY_CUST_KEY1:
-    case MENU_JOY_CUST_KEY2:
-    case MENU_JOY_CUST_KEY3:
-        if (myconfig.joy.mode == MYJOY_MODE_CUST_KEY) {
-            if (right_key) {
-                if (myconfig.joy.cust_key[cur_sel - MENU_JOY_CUST_KEY0] < 13) {
-                    myconfig.joy.cust_key[cur_sel - MENU_JOY_CUST_KEY0] += 1;
-                }
-            }
-            else {
-                if (myconfig.joy.cust_key[cur_sel - MENU_JOY_CUST_KEY0] > 0) {
-                    myconfig.joy.cust_key[cur_sel - MENU_JOY_CUST_KEY0] -= 1;
-                }
-            }
-        }
-        break;
-    case MENU_JOY_DZONE:
-        if (right_key) {
-            if (myconfig.joy.dzone < 255) {
-                myconfig.joy.dzone += 1;
-            }
-        }
-        else {
-            if (myconfig.joy.dzone > 0) {
-                myconfig.joy.dzone -= 1;
-            }
-        }
-        break;
-#endif
-#if defined(MIYOO_FLIP)
-    case MENU_RJOY_MODE:
-        if (right_key) {
-            if (myconfig.rjoy.mode < MYJOY_MODE_LAST) {
-                myconfig.rjoy.mode += 1;
-            }
-        }
-        else {
-            if (myconfig.rjoy.mode > 0) {
-                myconfig.rjoy.mode -= 1;
-            }
-        }
-        if (myconfig.rjoy.mode == MYJOY_MODE_TOUCH) {
-            if (myevent.mode == NDS_TOUCH_MODE) {
-                myevent.mode = NDS_KEY_MODE;
-            }
-        }
-        break;
-    case MENU_RJOY_CUST_KEY0:
-    case MENU_RJOY_CUST_KEY1:
-    case MENU_RJOY_CUST_KEY2:
-    case MENU_RJOY_CUST_KEY3:
-        if (myconfig.rjoy.mode == MYJOY_MODE_CUST_KEY) {
-            if (right_key) {
-                if (myconfig.rjoy.cust_key[cur_sel - MENU_RJOY_CUST_KEY0] < 13) {
-                    myconfig.rjoy.cust_key[cur_sel - MENU_RJOY_CUST_KEY0] += 1;
-                }
-            }
-            else {
-                if (myconfig.rjoy.cust_key[cur_sel - MENU_RJOY_CUST_KEY0] > 0) {
-                    myconfig.rjoy.cust_key[cur_sel - MENU_RJOY_CUST_KEY0] -= 1;
-                }
-            }
-
-            if (myconfig.rjoy.mode == MYJOY_MODE_TOUCH) {
-                if (myevent.mode == NDS_TOUCH_MODE) {
-                    myevent.mode = NDS_KEY_MODE;
-                }
-            }
-        }
-        break;
-    case MENU_RJOY_DZONE:
-        if (right_key) {
-            if (myconfig.rjoy.dzone < 255) {
-                myconfig.rjoy.dzone += 1;
-            }
-        }
-        else {
-            if (myconfig.rjoy.dzone > 0) {
-                myconfig.rjoy.dzone -= 1;
-            }
-        }
-        break;
-#endif
     case MENU_LOG_LEVEL:
         if (right_key) {
             update_debug_level(TRACE_LEVEL);
@@ -7859,10 +6442,7 @@ static int draw_sdl2_menu_setting(
     const int SY = 107;
     const int SSX = 385;
     char buf[MAX_PATH] = { 0 };
-
-#if !defined(TRIMUI_SMART) && !defined(TRIMUI_BRICK) && !defined(UT)
     char tmp[MAX_PATH] = { 0 };
-#endif
 
     trace("call %s(cur_sel=%d, cc=%d, idx=%d, sx=%d)\n", __func__, cur_sel, cc, idx, sx);
 
@@ -7883,7 +6463,7 @@ static int draw_sdl2_menu_setting(
         sprintf(buf, "%s", l10n(lang_file_name[myconfig.lang]));
         break;
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     case MENU_MASK:
         if (get_path_by_idx(MASK_PATH, myvideo.layout.mask.sel, tmp, 0) >= 0) {
             sprintf(buf, "%s", upper_string(tmp));
@@ -7894,7 +6474,7 @@ static int draw_sdl2_menu_setting(
         break;
 #endif
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
     case MENU_SHADER:
         if (get_path_by_idx(SHADER_PATH, myconfig.shader, tmp, 0) >= 0) {
             sprintf(buf, "%s", upper_string(tmp));
@@ -7905,11 +6485,9 @@ static int draw_sdl2_menu_setting(
         break;
 #endif
 
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
     case MENU_CPU:
         sprintf(buf, "%d", myconfig.cpu_core);
         break;
-#endif
     case MENU_BIND_HOTKEY:
         sprintf(buf, "%s", l10n(BIND_HOTKEY_STR[myconfig.hotkey]));
         break;
@@ -7986,46 +6564,6 @@ static int draw_sdl2_menu_setting(
     case MENU_FAST_FORWARD:
         sprintf(buf, "%d", myconfig.fast_forward);
         break;
-#if defined(MIYOO_FLIP)
-    case MENU_JOY_MODE:
-        sprintf(buf, "%s", l10n(JOY_MODE_STR[myconfig.joy.mode]));
-        break;
-    case MENU_JOY_CUST_KEY0:
-        sprintf(buf, "MIYOO %s", l10n(JOY_CUST_KEY_STR[myconfig.joy.cust_key[0]]));
-        break;
-    case MENU_JOY_CUST_KEY1:
-        sprintf(buf, "MIYOO %s", l10n(JOY_CUST_KEY_STR[myconfig.joy.cust_key[1]]));
-        break;
-    case MENU_JOY_CUST_KEY2:
-        sprintf(buf, "MIYOO %s", l10n(JOY_CUST_KEY_STR[myconfig.joy.cust_key[2]]));
-        break;
-    case MENU_JOY_CUST_KEY3:
-        sprintf(buf, "MIYOO %s", l10n(JOY_CUST_KEY_STR[myconfig.joy.cust_key[3]]));
-        break;
-    case MENU_JOY_DZONE:
-        sprintf(buf, "%d", myconfig.joy.dzone);
-        break;
-#endif
-#if defined(MIYOO_FLIP)
-    case MENU_RJOY_MODE:
-        sprintf(buf, "%s", l10n(RJOY_MODE_STR[myconfig.rjoy.mode]));
-        break;
-    case MENU_RJOY_CUST_KEY0:
-        sprintf(buf, "MIYOO %s", l10n(JOY_CUST_KEY_STR[myconfig.rjoy.cust_key[0]]));
-        break;
-    case MENU_RJOY_CUST_KEY1:
-        sprintf(buf, "MIYOO %s", l10n(JOY_CUST_KEY_STR[myconfig.rjoy.cust_key[1]]));
-        break;
-    case MENU_RJOY_CUST_KEY2:
-        sprintf(buf, "MIYOO %s", l10n(JOY_CUST_KEY_STR[myconfig.rjoy.cust_key[2]]));
-        break;
-    case MENU_RJOY_CUST_KEY3:
-        sprintf(buf, "MIYOO %s", l10n(JOY_CUST_KEY_STR[myconfig.rjoy.cust_key[3]]));
-        break;
-    case MENU_RJOY_DZONE:
-        sprintf(buf, "%d", myconfig.rjoy.dzone);
-        break;
-#endif
     case MENU_LOG_LEVEL:
         sprintf(buf, "%s", l10n((get_debug_level(1) == TRACE_LEVEL) ? "ON" : "OFF"));
         break;
@@ -8047,9 +6585,7 @@ static int process_sdl2_setting(int key)
     static int cur_sel = 0;
     static int pre_fast = 0;
     static int pre_lang = 0;
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
     static int pre_cpu_core = 0;
-#endif
 
     int cc = 0;
     int sx = 0;
@@ -8097,12 +6633,10 @@ static int process_sdl2_setting(int key)
             pre_fast = myconfig.fast_forward;
         }
 
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
         if (pre_cpu_core != myconfig.cpu_core) {
             set_cpu_core(myconfig.cpu_core);
             pre_cpu_core = myconfig.cpu_core;
         }
-#endif
         myvideo.menu.sdl2.enable = 0;
         return 0;
     default:
@@ -8204,32 +6738,6 @@ static int process_sdl2_setting(int key)
 #endif
             sx += get_font_width("XX");
             break;
-#if defined(MIYOO_FLIP)
-        case MENU_JOY_CUST_KEY0:
-        case MENU_JOY_CUST_KEY1:
-        case MENU_JOY_CUST_KEY2:
-        case MENU_JOY_CUST_KEY3:
-            if (myconfig.joy.mode == MYJOY_MODE_CUST_KEY) {
-                col1 = (cur_sel == cc) ? MENU_COLOR_SEL : MENU_COLOR_UNSEL;
-            }
-            else {
-                col1 = MENU_COLOR_DIS;
-            }
-            break;
-#endif
-#if defined(MIYOO_FLIP)
-        case MENU_RJOY_CUST_KEY0:
-        case MENU_RJOY_CUST_KEY1:
-        case MENU_RJOY_CUST_KEY2:
-        case MENU_RJOY_CUST_KEY3:
-            if (myconfig.rjoy.mode == MYJOY_MODE_CUST_KEY) {
-                col1 = (cur_sel == cc) ? MENU_COLOR_SEL : MENU_COLOR_UNSEL;
-            }
-            else {
-                col1 = MENU_COLOR_DIS;
-            }
-            break;
-#endif
         default:
             break;
         }
@@ -8309,7 +6817,7 @@ static int process_sdl2_setting(int key)
     }
     draw_small_win(450, 360, mode, myvideo.cvt);
 
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK) || defined(FXTEC_QX1000) || defined(MOTO_XT897)
+#if defined(XT897)
     myvideo.menu.update = 1;
 #else
     flush_lcd(

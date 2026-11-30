@@ -1,7 +1,7 @@
-export MOD=moto_xt897
+export MOD=xt897
 
 CFLAGS  += -O3
-CFLAGS  += -DMOTO_XT897
+CFLAGS  += -DXT897
 CFLAGS  += -Wl,--no-undefined
 
 CFLAGS  += -mfpu=neon

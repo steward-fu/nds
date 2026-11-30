@@ -1,7 +1,7 @@
 /*
-    LGPL-2.1 License
-    (C) 2025 Steward Fu <steward.fu@gmail.com>
-*/
+ * LGPL-2.1 License
+ * (C) 2026 Steward Fu <steward.fu@gmail.com>
+ */
 
     .global render_polygon_setup_perspective_steps
 

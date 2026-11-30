@@ -1,5 +1,5 @@
 // LGPL-2.1 License
-// (C) 2025 Steward Fu <steward.fu@gmail.com>
+// (C) 2026 Steward Fu <steward.fu@gmail.com>
 
 #ifndef __COMMON_H__
 #define __COMMON_H__
@@ -11,29 +11,28 @@
 #define LAYOUT_BG_W     640
 #define LAYOUT_BG_H     480
 
-#define PRE_SND         "|snd|"
+#define HACK_PATH        "hack"
 
-#define RES_PATH        "res"
-#define BG_PATH         RES_PATH"/bg"
-#define PEN_PATH        RES_PATH"/pen"
-#define LANG_PATH       RES_PATH"/lang"
-#define MENU_PATH       RES_PATH"/menu"
-#define MASK_PATH       RES_PATH"/mask"
-#define SHADER_PATH     RES_PATH"/shader"
-#define CFG_FILE        RES_PATH"/nds.cfg"
-#define FONT_FILE       RES_PATH"/font.ttf"
+#if defined(XT897) || defined(UT)
+#define BG_PATH         HACK_PATH"/border/640x480"
+#endif
 
-#define MENU_COLOR_DIS              0x808080
-#define MENU_COLOR_SEL              0xffffff
-#define MENU_COLOR_UNSEL            0x000000
-#define MENU_COLOR_DRASTIC          0x289a35
+#if defined(MMF)
+#define BG_PATH         HACK_PATH"/border/752x560"
+#endif
 
-#define BIOS_PATH                   "system/"
-#define NDS_FIRMWARE_FILE           "nds_firmware.bin"
-#define NDS_BIOS_ARM7_FILE          "nds_bios_arm7.bin"
-#define NDS_BIOS_ARM9_FILE          "nds_bios_arm9.bin"
-#define DRASTIC_BIOS_ARM7_FILE      "drastic_bios_arm7.bin"
-#define DRASTIC_BIOS_ARM9_FILE      "drastic_bios_arm9.bin"
+#define PEN_PATH        HACK_PATH"/pen"
+#define LANG_PATH       HACK_PATH"/lang"
+#define MENU_PATH       HACK_PATH"/menu"
+#define MASK_PATH       HACK_PATH"/mask"
+#define SHADER_PATH     HACK_PATH"/shader"
+#define CFG_FILE        HACK_PATH"/hack.cfg"
+#define FONT_FILE       HACK_PATH"/font/zh_TW.ttf"
+
+#define MENU_COLOR_DIS      0x808080
+#define MENU_COLOR_SEL      0xffffff
+#define MENU_COLOR_UNSEL    0x000000
+#define MENU_COLOR_DRASTIC  0x289a35
 
 #define SDL2_MENU_BG_FILE           "bg.png"
 #define SDL2_MENU_CURSOR_FILE       "cursor.png"
@@ -42,10 +41,6 @@
 #define DRASTIC_MENU_YES_FILE       "drastic_yes.png"
 #define DRASTIC_MENU_NO_FILE        "drastic_no.png"
 #define DRASTIC_MENU_CURSOR_FILE    "drastic_cursor.png"
-
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
-#define DEF_STATE_PATH              "/opt/state/nds"
-#endif
 
 enum layout_mode_t {
     LAYOUT_MODE_N0,      // 0 (Normal Mode)
@@ -70,14 +65,7 @@ enum layout_mode_t {
     LAYOUT_MODE_B2,      // 18
     LAYOUT_MODE_B3,      // 19
 
-    //LAYOUT_MODE_D0,      // 20 (Draw Mode)
-
-#if defined(MOTO_XT897)
-    LAYOUT_MODE_C0,      // (Custom Mode)
-    LAYOUT_MODE_C1,      //
-#endif
-
-#if defined(FXTEC_QX1000)
+#if defined(XT897)
     LAYOUT_MODE_C0,      // (Custom Mode)
     LAYOUT_MODE_C1,      //
 #endif
@@ -101,12 +89,16 @@ enum layout_mode_t {
 #define DEF_AUTO_STATE      0
 #define DEF_AUTO_SLOT       10
 
-#if defined(MOTO_XT897) || defined(FXTEC_QX1000)
+#if defined(XT897)
 #define DEF_LAYOUT_MODE     LAYOUT_MODE_C0
 #define DEF_LAYOUT_ALT      LAYOUT_MODE_C1
 #else
 #define DEF_LAYOUT_MODE     LAYOUT_MODE_N1
 #define DEF_LAYOUT_ALT      LAYOUT_MODE_N3
+#endif
+
+#if defined(XT897)
+#define DEF_STATE_PATH      "/opt/state/nds"
 #endif
 
 #define TRACE_LEVEL         3
@@ -166,9 +158,9 @@ extern int nds_debug_level;
 typedef enum {
     TEXTURE_LCD0 = 0,
     TEXTURE_LCD1,
-    TEXTURE_BG,
     TEXTURE_PEN,
     TEXTURE_MASK,
+    TEXTURE_BORDER,
     TEXTURE_TMP,
     TEXTURE_MAX
 } texture_type_t;
@@ -187,7 +179,6 @@ typedef enum {
 } filter_type_t;
 
 #define CFG_USING_JSON_FORMAT   1
-#define JSON_MAGIC              "magic"
 #define JSON_SWAP_SCREEN        "swap_screen"
 #define JSON_SWAP_L1_L2         "l1_l2_swap"
 #define JSON_SWAP_R1_R2         "r1_r2_swap"
@@ -214,37 +205,20 @@ typedef enum {
 #define JSON_PEN_TYPE           "pen_sel_type"
 #define JSON_PEN_MAX            "pen_max_img_cnt"
 #define JSON_PEN_SPEED          "pen_speed"
-#define JSON_JOY_MAX_X          "joy_max_x"
-#define JSON_JOY_ZERO_X         "joy_zero_x"
-#define JSON_JOY_MIN_X          "joy_max_x"
-#define JSON_JOY_MAX_Y          "joy_max_y"
-#define JSON_JOY_ZERO_Y         "joy_zero_y"
-#define JSON_JOY_MIN_Y          "joy_max_y"
-#define JSON_JOY_MODE           "joy_mode"
-#define JSON_JOY_DZONE          "joy_dead_zone"
-#define JSON_JOY_SHOW_CNT       "joy_disp_timeout"
-#define JSON_JOY_CUST_KEY0      "joy_cust_key0"
-#define JSON_JOY_CUST_KEY1      "joy_cust_key1"
-#define JSON_JOY_CUST_KEY2      "joy_cust_key2"
-#define JSON_JOY_CUST_KEY3      "joy_cust_key3"
-#define JSON_RJOY_MAX_X         "right_joy_max_x"
-#define JSON_RJOY_ZERO_X        "right_joy_zero_x"
-#define JSON_RJOY_MIN_X         "right_joy_max_x"
-#define JSON_RJOY_MAX_Y         "right_joy_max_y"
-#define JSON_RJOY_ZERO_Y        "right_joy_zero_y"
-#define JSON_RJOY_MIN_Y         "right_joy_max_y"
-#define JSON_RJOY_MODE          "right_joy_mode"
-#define JSON_RJOY_DZONE         "right_joy_dead_zone"
-#define JSON_RJOY_SHOW_CNT      "right_joy_disp_timeout"
-#define JSON_RJOY_CUST_KEY0     "right_joy_cust_key0"
-#define JSON_RJOY_CUST_KEY1     "right_joy_cust_key1"
-#define JSON_RJOY_CUST_KEY2     "right_joy_cust_key2"
-#define JSON_RJOY_CUST_KEY3     "right_joy_cust_key3"
 
-#define JSON_SET_INT(_X_, _BUF_)    json_object_object_add(root, _X_, json_object_new_int64(_BUF_));
-#define JSON_GET_INT(_X_, _BUF_)    _BUF_ = json_object_get_int64(json_object_object_get(root, _X_))
-#define JSON_SET_STR(_X_, _BUF_)    json_object_object_add(root, _X_, json_object_new_string(_BUF_));
-#define JSON_GET_STR(_X_, _BUF_)    do { \
+#define JSON_SET_INT(_X_, _BUF_) do { \
+    json_object_object_add(root, _X_, json_object_new_int64(_BUF_)); \
+} while(0);
+
+#define JSON_GET_INT(_X_, _BUF_) do { \
+    _BUF_ = json_object_get_int64(json_object_object_get(root, _X_)); \
+} while(0);
+
+#define JSON_SET_STR(_X_, _BUF_) do { \
+    json_object_object_add(root, _X_, json_object_new_string(_BUF_)); \
+} while(0);
+
+#define JSON_GET_STR(_X_, _BUF_) do { \
     struct json_object *str = NULL; \
     str = json_object_object_get(root, _X_); \
     if (str && json_object_is_type(str, json_type_string)) { \
@@ -253,7 +227,6 @@ typedef enum {
 } while(0);
 
 typedef struct {
-    uint32_t magic;
     char home[MAX_PATH];
 
     int swap_screen;
@@ -317,7 +290,6 @@ void render_scanline_tiled_4bpp(void);
 
 void* neon_memcpy(void *, const void *, size_t);
 
-int drop_bios_files(const char *);
 int get_dir_cnt(const char *);
 int get_file_cnt(const char *);
 int get_path_by_idx(const char *, int, char *, int);

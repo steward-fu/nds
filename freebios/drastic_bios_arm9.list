@@ -1,0 +1,892 @@
+ARM GAS  /tmp/ccYhitJT.s 			page 1
+
+
+   1              	# 1 "bios_common.S"
+   2              	# 1 "<built-in>"
+   3              	# 1 "<command-line>"
+   4              	# 1 "/usr/include/stdc-predef.h" 1 3 4
+   5              	# 1 "<command-line>" 2
+   6              	# 1 "bios_common.S"
+   7              	# Custom NDS ARM7/ARM9 BIOS replacement
+   8              	# Copyright (c) 2013, Gilead Kutnick
+   9              	# All rights reserved.
+  10              	
+  11              	# Redistribution and use in source and binary forms, with or without
+  12              	# modification, are permitted provided that the following conditions are met:
+  13              	
+  14              	# 1) Redistributions of source code must retain the above copyright notice,
+  15              	# this list of conditions and the following disclaimer.
+  16              	# 2) Redistributions in binary form must reproduce the above copyright notice,
+  17              	# this list of conditions and the following disclaimer in the documentation
+  18              	# and/or other materials provided with the distribution.
+  19              	
+  20              	# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  21              	# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  22              	# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  23              	# ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+  24              	# LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  25              	# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  26              	# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  27              	# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  28              	# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  29              	# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  30              	# POSSIBILITY OF SUCH DAMAGE.
+  31              	
+  32              	.section .text
+  33              	
+  34              	.org 0x00000000
+  35              	
+  36              	
+  37              	
+  38 0000 3E0000EA 	b boot_handler
+  39 0004 3E0000EA 	b unhandled_exception
+  40 0008 3E0000EA 	b swi_handler
+  41 000c 3C0000EA 	b unhandled_exception
+  42 0010 3B0000EA 	b unhandled_exception
+  43 0014 3A0000EA 	b unhandled_exception
+  44 0018 AF0100EA 	b interrupt_handler
+  45 001c 380000EA 	b unhandled_exception
+  46              	
+  47              	
+  48              	
+  49              	
+  50              	
+  51 0020 00000000 	.fill 0xe0, 0x1, 0x0
+  51      00000000 
+  51      00000000 
+  51      00000000 
+  51      00000000 
+  52              	# 57 "bios_common.S"
+  53              	boot_handler:
+ARM GAS  /tmp/ccYhitJT.s 			page 2
+
+
+  54              	 0:
+  55 0100 FEFFFFEA 	  b 0b
+  56              	
+  57              	
+  58              	unhandled_exception:
+  59              	 0:
+  60 0104 FEFFFFEA 	  b 0b
+  61              	# 90 "bios_common.S"
+  62              	swi_handler:
+  63              	
+  64 0108 10502DE9 	  stmdb sp!, { r4, r12, lr }
+  65              	
+  66              	
+  67 010c 00404FE1 	  mrs r4, SPSR
+  68              	
+  69              	
+  70              	
+  71 0110 10002DE9 	  stmdb sp!, { r4 }
+  72 0114 804004E2 	  and r4, r4, #0x80
+  73 0118 1F4084E3 	  orr r4, r4, #0x1F
+  74              	
+  75              	
+  76              	
+  77 011c 02C05EE5 	  ldrb r12, [ lr, #-2 ]
+  78 0120 04F029E1 	  msr CPSR_fc, r4
+  79              	
+  80              	
+  81 0124 00402DE9 	  stmdb sp!, { lr }
+  82              	
+  83              	
+  84              	
+  85              	
+  86 0128 20005CE3 	  cmp r12, #0x20
+  87 012c 01C0A0A3 	  movge r12, #0x01
+  88              	
+  89              	
+  90 0130 0CF19FE7 	  ldr pc, [ pc, r12, lsl #2 ]
+  91 0134 0000A0E1 	  nop
+  92              	
+  93              	
+  94              	
+  95 0138 0007FFFF 	  .word (swi_soft_reset + 0xFFFF0000)
+  96 013c B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+  97 0140 B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+  98 0144 E001FFFF 	  .word (swi_wait_by_loop + 0xFFFF0000)
+  99 0148 2002FFFF 	  .word (swi_interrupt_wait + 0xFFFF0000)
+ 100 014c 1802FFFF 	  .word (swi_vblank_interrupt_wait + 0xFFFF0000)
+ 101 0150 D401FFFF 	  .word (swi_halt + 0xFFFF0000)
+ 102 0154 B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 103 0158 B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 104 015c 4C02FFFF 	  .word (swi_divide + 0xFFFF0000)
+ 105 0160 B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 106 0164 A802FFFF 	  .word (swi_cpu_set + 0xFFFF0000)
+ 107 0168 2803FFFF 	  .word (swi_cpu_fast_set + 0xFFFF0000)
+ 108 016c 6803FFFF 	  .word (swi_sqrt + 0xFFFF0000)
+ 109 0170 B403FFFF 	  .word (swi_get_crc16 + 0xFFFF0000)
+ 110 0174 5404FFFF 	  .word (swi_is_debugger + 0xFFFF0000)
+ARM GAS  /tmp/ccYhitJT.s 			page 3
+
+
+ 111 0178 5C04FFFF 	  .word (swi_bit_unpack + 0xFFFF0000)
+ 112 017c F004FFFF 	  .word (swi_lz77_decompress_wram + 0xFFFF0000)
+ 113 0180 6C05FFFF 	  .word (swi_lz77_decompress_vram + 0xFFFF0000)
+ 114 0184 1806FFFF 	  .word (swi_huffman_decompress + 0xFFFF0000)
+ 115 0188 1C06FFFF 	  .word (swi_runlength_decompress_wram + 0xFFFF0000)
+ 116 018c 1C06FFFF 	  .word (swi_runlength_decompress_vram + 0xFFFF0000)
+ 117 0190 7406FFFF 	  .word (swi_diff_8bit_unfilter_wram + 0xFFFF0000)
+ 118 0194 B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 119 0198 A006FFFF 	  .word (swi_diff_16bit_unfilter + 0xFFFF0000)
+ 120 019c B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 121 01a0 B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 122 01a4 B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 123 01a8 B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 124 01ac B401FFFF 	  .word (swi_invalid + 0xFFFF0000)
+ 125 01b0 D006FFFF 	  .word (swi_custom_halt_post + 0xFFFF0000)
+ 126              	
+ 127              	swi_invalid:
+ 128              	
+ 129              	
+ 130              	
+ 131              	swi_complete:
+ 132              	
+ 133 01b4 0040BDE8 	  ldmia sp!, { lr }
+ 134              	
+ 135              	
+ 136 01b8 D340A0E3 	  mov r4, #0xD3
+ 137 01bc 04F029E1 	  msr CPSR_fc, r4
+ 138              	
+ 139              	
+ 140 01c0 1000BDE8 	  ldmia sp!, { r4 }
+ 141 01c4 04F069E1 	  msr SPSR, r4
+ 142              	
+ 143              	
+ 144 01c8 1050BDE8 	  ldmia sp!, { r4, r12, lr }
+ 145              	
+ 146              	
+ 147 01cc 0EF0B0E1 	  movs pc, lr
+ 148              	
+ 149              	
+ 150              	padding_a:
+ 151 01d0 00000000 	  .word 0x0
+ 152              	
+ 153              	swi_halt:
+ 154              	
+ 155              	
+ 156              	
+ 157              	
+ 158              	
+ 159 01d4 0000A0E3 	  mov r0, #0x0
+ 160 01d8 900F07EE 	  mcr p15, 0, r0, cr7, cr0, 4
+ 161              	
+ 162 01dc F4FFFFEA 	  b swi_complete
+ 163              	
+ 164              	swi_wait_by_loop:
+ 165              	 0:
+ 166 01e0 010050E2 	  subs r0, r0, #1
+ 167 01e4 FDFFFFCA 	  bgt 0b
+ARM GAS  /tmp/ccYhitJT.s 			page 4
+
+
+ 168              	
+ 169 01e8 F1FFFFEA 	  b swi_complete
+ 170              	# 213 "bios_common.S"
+ 171              	interrupt_check:
+ 172              	
+ 173              	
+ 174 01ec 112F19EE 	  mrc p15, 0, r2, cr9, cr1, 0
+ 175 01f0 FF20C2E3 	  bic r2, r2, #0xFF
+ 176              	
+ 177              	
+ 178 01f4 012982E2 	  add r2, r2, #0x4000
+ 179              	
+ 180              	
+ 181              	
+ 182 01f8 080012E5 	  ldr r0, [ r2, #-8 ]
+ 183              	
+ 184              	
+ 185 01fc 083283E5 	  str r3, [ r3, #0x208 ]
+ 186              	
+ 187              	
+ 188 0200 000011E1 	  tst r1, r0
+ 189              	
+ 190              	
+ 191 0204 0100C0E1 	  bic r0, r0, r1
+ 192 0208 080002E5 	  str r0, [ r2, #-8 ]
+ 193              	
+ 194 020c 01C0A0E3 	  mov r12, #0x1
+ 195              	
+ 196 0210 08C283E5 	  str r12, [ r3, #0x208 ]
+ 197 0214 1EFF2FE1 	  bx lr
+ 198              	
+ 199              	
+ 200              	
+ 201              	
+ 202              	swi_vblank_interrupt_wait:
+ 203              	
+ 204 0218 0100A0E3 	  mov r0, #1
+ 205 021c 0110A0E3 	  mov r1, #1
+ 206              	
+ 207              	
+ 208              	
+ 209              	swi_interrupt_wait:
+ 210 0220 0133A0E3 	  mov r3, #0x4000000
+ 211              	
+ 212              	
+ 213 0224 000050E3 	  cmp r0, #0
+ 214 0228 EFFFFF1B 	  blne interrupt_check
+ 215              	
+ 216              	
+ 217              	 0:
+ 218              	
+ 219              	
+ 220 022c 0000A0E3 	  mov r0, #0
+ 221 0230 900F07EE 	  mcr p15, 0, r0, cr7, cr0, 4
+ 222              	
+ 223              	
+ 224              	
+ARM GAS  /tmp/ccYhitJT.s 			page 5
+
+
+ 225              	
+ 226              	
+ 227              	
+ 228 0234 ECFFFFEB 	  bl interrupt_check
+ 229 0238 FBFFFF0A 	  beq 0b
+ 230              	
+ 231 023c DCFFFFEA 	  b swi_complete
+ 232              	
+ 233              	swi_interrupt_check_first:
+ 234              	
+ 235 0240 E9FFFFEB 	  bl interrupt_check
+ 236              	
+ 237 0244 DAFFFF1A 	  bne swi_complete
+ 238              	
+ 239              	
+ 240 0248 F7FFFFEA 	  b 0b
+ 241              	# 324 "bios_common.S"
+ 242              	swi_divide:
+ 243              	
+ 244 024c 02C110E2 	  ands r12, r0, #0x80000000
+ 245 0250 00006042 	  rsbmi r0, r0, #0
+ 246              	
+ 247              	
+ 248 0254 023111E2 	  ands r3, r1, #0x80000000
+ 249 0258 00106142 	  rsbmi r1, r1, #0
+ 250              	
+ 251              	
+ 252 025c 03C02CE0 	  eor r12, r12, r3
+ 253              	
+ 254 0260 0020A0E3 	  mov r2, #0
+ 255 0264 0130A0E3 	  mov r3, #1
+ 256              	
+ 257              	
+ 258              	
+ 259              	
+ 260              	 0:
+ 261 0268 000051E1 	  cmp r1, r0
+ 262 026c 8110A091 	  movls r1, r1, lsl #1
+ 263 0270 8330A091 	  movls r3, r3, lsl #1
+ 264 0274 FBFFFF9A 	  bls 0b
+ 265              	
+ 266              	
+ 267              	 1:
+ 268 0278 010050E1 	  cmp r0, r1
+ 269 027c 01004020 	  subcs r0, r0, r1
+ 270 0280 03208221 	  orrcs r2, r2, r3
+ 271 0284 A330B0E1 	  movs r3, r3, lsr #1
+ 272 0288 A110A031 	  movcc r1, r1, lsr #1
+ 273 028c F9FFFF3A 	  bcc 1b
+ 274              	
+ 275 0290 0010A0E1 	  mov r1, r0
+ 276 0294 0230A0E1 	  mov r3, r2
+ 277 0298 0200A0E1 	  mov r0, r2
+ 278              	
+ 279 029c 02011CE3 	  tst r12, #0x80000000
+ 280 02a0 00006042 	  rsbmi r0, r0, #0
+ 281              	
+ARM GAS  /tmp/ccYhitJT.s 			page 6
+
+
+ 282 02a4 C2FFFFEA 	  b swi_complete
+ 283              	# 374 "bios_common.S"
+ 284              	swi_cpu_set:
+ 285              	
+ 286 02a8 FFC4C2E3 	  bic r12, r2, #0xFF000000
+ 287 02ac 0EC6CCE3 	  bic r12, r12, #0x00E00000
+ 288              	
+ 289 02b0 010312E3 	  tst r2, #(1 << 26)
+ 290 02b4 0D00001A 	  bne copy_32bit
+ 291              	
+ 292              	 copy_16bit:
+ 293 02b8 010412E3 	  tst r2, #(1 << 24)
+ 294 02bc 0100C0E3 	  bic r0, #0x1
+ 295 02c0 0110C1E3 	  bic r1, #0x1
+ 296 02c4 0400001A 	  bne set_16bit
+ 297              	
+ 298              	 0:
+ 299 02c8 B230D0E0 	  ldrh r3, [ r0 ], #2
+ 300 02cc 01C05CE2 	  subs r12, r12, #1
+ 301 02d0 B230C1E0 	  strh r3, [ r1 ], #2
+ 302 02d4 FBFFFF1A 	  bne 0b
+ 303              	
+ 304 02d8 B5FFFFEA 	  b swi_complete
+ 305              	
+ 306              	 set_16bit:
+ 307 02dc B030D0E1 	  ldrh r3, [ r0 ]
+ 308              	
+ 309              	 0:
+ 310 02e0 B230C1E0 	  strh r3, [ r1 ], #2
+ 311 02e4 01C05CE2 	  subs r12, r12, #1
+ 312 02e8 FCFFFF1A 	  bne 0b
+ 313              	
+ 314 02ec B0FFFFEA 	  b swi_complete
+ 315              	
+ 316              	 copy_32bit:
+ 317 02f0 010412E3 	  tst r2, #(1 << 24)
+ 318 02f4 0300C0E3 	  bic r0, #0x3
+ 319 02f8 0310C1E3 	  bic r1, #0x3
+ 320 02fc 0400001A 	  bne set_32bit
+ 321              	
+ 322              	 0:
+ 323 0300 043090E4 	  ldr r3, [ r0 ], #4
+ 324 0304 01C05CE2 	  subs r12, r12, #1
+ 325 0308 043081E4 	  str r3, [ r1 ], #4
+ 326 030c FBFFFF1A 	  bne 0b
+ 327              	
+ 328 0310 A7FFFFEA 	  b swi_complete
+ 329              	
+ 330              	 set_32bit:
+ 331 0314 003090E5 	  ldr r3, [ r0 ]
+ 332              	
+ 333              	 0:
+ 334 0318 043081E4 	  str r3, [ r1 ], #4
+ 335 031c 01C05CE2 	  subs r12, r12, #1
+ 336 0320 FCFFFF1A 	  bne 0b
+ 337              	
+ 338 0324 A2FFFFEA 	  b swi_complete
+ARM GAS  /tmp/ccYhitJT.s 			page 7
+
+
+ 339              	
+ 340              	
+ 341              	
+ 342              	swi_cpu_fast_set:
+ 343              	
+ 344 0328 FFC4C2E3 	  bic r12, r2, #0xFF000000
+ 345 032c 0EC6CCE3 	  bic r12, r12, #0x00E00000
+ 346              	
+ 347 0330 010412E3 	  tst r2, #(1 << 24)
+ 348 0334 0300C0E3 	  bic r0, #0x3
+ 349 0338 0310C1E3 	  bic r1, #0x3
+ 350 033c 0400001A 	  bne fast_set_32bit
+ 351              	
+ 352              	 0:
+ 353 0340 043090E4 	  ldr r3, [ r0 ], #4
+ 354 0344 01C05CE2 	  subs r12, r12, #1
+ 355 0348 043081E4 	  str r3, [ r1 ], #4
+ 356 034c FBFFFF1A 	  bne 0b
+ 357              	
+ 358 0350 97FFFFEA 	  b swi_complete
+ 359              	
+ 360              	 fast_set_32bit:
+ 361 0354 003090E5 	  ldr r3, [ r0 ]
+ 362              	
+ 363              	 0:
+ 364 0358 043081E4 	  str r3, [ r1 ], #4
+ 365 035c 01C05CE2 	  subs r12, r12, #1
+ 366 0360 FCFFFF1A 	  bne 0b
+ 367              	
+ 368 0364 92FFFFEA 	  b swi_complete
+ 369              	# 471 "bios_common.S"
+ 370              	swi_sqrt:
+ 371 0368 0111A0E3 	  mov r1, #0x40000000
+ 372 036c 0020A0E3 	  mov r2, #0x0
+ 373              	
+ 374              	 0:
+ 375 0370 023081E1 	  orr r3, r1, r2
+ 376 0374 030050E1 	  cmp r0, r3
+ 377 0378 030040A0 	  subge r0, r0, r3
+ 378 037c A220A0E1 	  mov r2, r2, lsr #1
+ 379 0380 012082A1 	  orrge r2, r2, r1
+ 380 0384 2111B0E1 	  movs r1, r1, lsr #2
+ 381 0388 F8FFFF1A 	  bne 0b
+ 382              	
+ 383 038c 0200A0E1 	  mov r0, r2
+ 384 0390 87FFFFEA 	  b swi_complete
+ 385              	# 511 "bios_common.S"
+ 386              	crc_table:
+ 387 0394 000001CC 	 .hword 0x0000, 0xCC01, 0xD801, 0x1400, 0xF001, 0x3C00, 0x2800, 0xE401
+ 387      01D80014 
+ 387      01F0003C 
+ 387      002801E4 
+ 388 03a4 01A0006C 	  .hword 0xA001, 0x6C00, 0x7800, 0xB401, 0x5000, 0x9C01, 0x8801, 0x4400
+ 388      007801B4 
+ 388      0050019C 
+ 388      01880044 
+ 389              	
+ARM GAS  /tmp/ccYhitJT.s 			page 8
+
+
+ 390              	swi_get_crc16:
+ 391 03b4 20002DE9 	  stmdb sp!, { r5 }
+ 392 03b8 1E40A0E3 	  mov r4, #0x1E
+ 393 03bc 30E04FE2 	  adr r14, crc_table
+ 394              	
+ 395 03c0 FF04C0E3 	  bic r0, r0, #0xFF000000
+ 396 03c4 FF08C0E3 	  bic r0, r0, #0x00FF0000
+ 397              	
+ 398 03c8 A220B0E1 	  movs r2, r2, lsr #1
+ 399 03cc 1E00000A 	  beq 1f
+ 400              	
+ 401              	 0:
+ 402 03d0 B230D1E0 	  ldrh r3, [ r1 ], #2
+ 403              	
+ 404 03d4 805004E0 	  ; and r5, r4, r0, lsl #1 ; ldrh r12, [ r14, r5 ] ; mov r0, r0, lsr #4 ; eor r0, r0, r12 ; ; and r
+ 404      B5C09EE1 
+ 404      2002A0E1 
+ 404      0C0020E0 
+ 404      835004E0 
+ 405 03f0 805004E0 	  ; and r5, r4, r0, lsl #1 ; ldrh r12, [ r14, r5 ] ; mov r0, r0, lsr #4 ; eor r0, r0, r12 ; ; and r
+ 405      B5C09EE1 
+ 405      2002A0E1 
+ 405      0C0020E0 
+ 405      A35104E0 
+ 406 040c 805004E0 	  ; and r5, r4, r0, lsl #1 ; ldrh r12, [ r14, r5 ] ; mov r0, r0, lsr #4 ; eor r0, r0, r12 ; ; and r
+ 406      B5C09EE1 
+ 406      2002A0E1 
+ 406      0C0020E0 
+ 406      A35304E0 
+ 407 0428 805004E0 	  ; and r5, r4, r0, lsl #1 ; ldrh r12, [ r14, r5 ] ; mov r0, r0, lsr #4 ; eor r0, r0, r12 ; ; and r
+ 407      B5C09EE1 
+ 407      2002A0E1 
+ 407      0C0020E0 
+ 407      A35504E0 
+ 408              	
+ 409 0444 012052E2 	  subs r2, r2, #1
+ 410 0448 E0FFFF1A 	  bne 0b
+ 411              	
+ 412              	 1:
+ 413 044c 2000BDE8 	  ldmia sp!, { r5 }
+ 414 0450 57FFFFEA 	  b swi_complete
+ 415              	
+ 416              	
+ 417              	swi_is_debugger:
+ 418 0454 0000A0E3 	  mov r0, #0
+ 419 0458 55FFFFEA 	  b swi_complete
+ 420              	# 564 "bios_common.S"
+ 421              	swi_bit_unpack:
+ 422 045c E0032DE9 	  stmdb sp!, { r5 - r9 }
+ 423              	
+ 424 0460 B030D2E1 	  ldrh r3, [ r2, #0 ]
+ 425 0464 02C0D2E5 	  ldrb r12, [ r2, #2 ]
+ 426 0468 03E0D2E5 	  ldrb r14, [ r2, #3 ]
+ 427 046c 044092E5 	  ldr r4, [ r2, #4 ]
+ 428              	
+ 429              	
+ 430 0470 A42FA0E1 	  mov r2, r4, lsr #31
+ARM GAS  /tmp/ccYhitJT.s 			page 9
+
+
+ 431 0474 0241C4E3 	  bic r4, r4, #0x80000000
+ 432              	
+ 433 0478 0150A0E3 	  mov r5, #0x1
+ 434 047c 155CA0E1 	  mov r5, r5, lsl r12
+ 435 0480 015045E2 	  sub r5, r5, #1
+ 436              	
+ 437 0484 0160A0E3 	  mov r6, #0x1
+ 438 0488 0070A0E3 	  mov r7, #0
+ 439 048c 0080A0E3 	  mov r8, #0
+ 440              	
+ 441 0490 01005CE3 	  cmp r12, #1
+ 442 0494 8331A001 	  moveq r3, r3, lsl #3
+ 443              	
+ 444 0498 02005CE3 	  cmp r12, #2
+ 445 049c 0331A001 	  moveq r3, r3, lsl #2
+ 446              	
+ 447 04a0 04005CE3 	  cmp r12, #4
+ 448 04a4 8330A001 	  moveq r3, r3, lsl #1
+ 449              	
+ 450              	 0:
+ 451              	
+ 452 04a8 010056E3 	  cmp r6, #0x1
+ 453 04ac 0160D004 	  ldreqb r6, [ r0 ], #1
+ 454 04b0 016C8603 	  orreq r6, r6, #0x100
+ 455              	
+ 456              	
+ 457 04b4 059006E0 	  and r9, r6, r5
+ 458 04b8 366CA0E1 	  mov r6, r6, lsr r12
+ 459              	
+ 460 04bc 000059E3 	  cmp r9, #0
+ 461 04c0 01001203 	  tsteq r2, #0x1
+ 462 04c4 04908910 	  addne r9, r9, r4
+ 463              	
+ 464              	
+ 465 04c8 197887E1 	  orr r7, r7, r9, lsl r8
+ 466 04cc 0E8088E0 	  add r8, r8, r14
+ 467              	
+ 468              	
+ 469 04d0 200058E3 	  cmp r8, #32
+ 470 04d4 04708104 	  streq r7, [ r1 ], #4
+ 471 04d8 0070A003 	  moveq r7, #0
+ 472 04dc 0080A003 	  moveq r8, #0
+ 473              	
+ 474 04e0 013053E2 	  subs r3, r3, #1
+ 475 04e4 EFFFFF1A 	  bne 0b
+ 476              	
+ 477 04e8 E003BDE8 	  ldmia sp!, { r5 - r9 }
+ 478 04ec 30FFFFEA 	  b swi_complete
+ 479              	# 639 "bios_common.S"
+ 480              	swi_lz77_decompress_wram:
+ 481 04f0 043090E4 	  ldr r3, [ r0 ], #4
+ 482 04f4 2324B0E1 	  movs r2, r3, lsr #8
+ 483 04f8 2DFFFF0A 	  beq swi_complete
+ 484              	
+ 485              	 0:
+ 486 04fc 0130D0E4 	  ldrb r3, [ r0 ], #1
+ 487              	
+ARM GAS  /tmp/ccYhitJT.s 			page 10
+
+
+ 488 0500 023583E3 	  orr r3, r3, #(1 << 23)
+ 489              	
+ 490              	 1:
+ 491 0504 800013E3 	  tst r3, #0x80
+ 492 0508 1000000A 	  beq 2f
+ 493              	
+ 494              	
+ 495              	
+ 496              	
+ 497 050c 0140D0E4 	  ldrb r4, [ r0 ], #1
+ 498 0510 01E0D0E4 	  ldrb r14, [ r0 ], #1
+ 499 0514 04448EE1 	  orr r4, r14, r4, lsl #8
+ 500              	
+ 501              	
+ 502 0518 24E6A0E1 	  mov r14, r4, lsr #12
+ 503 051c 0FCAC4E3 	  bic r12, r4, #0xF000
+ 504              	
+ 505 0520 03E08EE2 	  add r14, r14, #3
+ 506 0524 0CC041E0 	  sub r12, r1, r12
+ 507 0528 01C04CE2 	  sub r12, r12, #1
+ 508              	
+ 509              	 3:
+ 510 052c 0140DCE4 	  ldrb r4, [ r12 ], #1
+ 511 0530 012052E2 	  subs r2, r2, #1
+ 512 0534 0140C1E4 	  strb r4, [ r1 ], #1
+ 513 0538 1DFFFF0A 	  beq swi_complete
+ 514              	
+ 515 053c 01E05EE2 	  subs r14, r14, #1
+ 516 0540 F9FFFF1A 	  bne 3b
+ 517              	
+ 518 0544 8330B0E1 	  movs r3, r3, lsl #1
+ 519 0548 EDFFFF5A 	  bpl 1b
+ 520 054c EAFFFFEA 	  b 0b
+ 521              	
+ 522              	
+ 523              	 2:
+ 524 0550 0140D0E4 	  ldrb r4, [ r0 ], #1
+ 525 0554 012052E2 	  subs r2, r2, #1
+ 526 0558 0140C1E4 	  strb r4, [ r1 ], #1
+ 527 055c 14FFFF0A 	  beq swi_complete
+ 528              	
+ 529 0560 8330B0E1 	  movs r3, r3, lsl #1
+ 530 0564 E6FFFF5A 	  bpl 1b
+ 531 0568 E3FFFFEA 	  b 0b
+ 532              	
+ 533              	
+ 534              	swi_lz77_decompress_vram:
+ 535 056c 043090E4 	  ldr r3, [ r0 ], #4
+ 536 0570 2324B0E1 	  movs r2, r3, lsr #8
+ 537 0574 0EFFFF0A 	  beq swi_complete
+ 538              	
+ 539 0578 20002DE9 	  stmdb sp!, { r5 }
+ 540 057c 0050A0E3 	  mov r5, #0
+ 541              	
+ 542              	 0:
+ 543 0580 0130D0E4 	  ldrb r3, [ r0 ], #1
+ 544              	
+ARM GAS  /tmp/ccYhitJT.s 			page 11
+
+
+ 545 0584 023583E3 	  orr r3, r3, #(1 << 23)
+ 546              	
+ 547              	 1:
+ 548 0588 800013E3 	  tst r3, #0x80
+ 549 058c 1500000A 	  beq 2f
+ 550              	
+ 551              	
+ 552              	
+ 553              	
+ 554 0590 0140D0E4 	  ldrb r4, [ r0 ], #1
+ 555 0594 01E0D0E4 	  ldrb r14, [ r0 ], #1
+ 556 0598 04448EE1 	  orr r4, r14, r4, lsl #8
+ 557              	
+ 558              	
+ 559 059c 24E6A0E1 	  mov r14, r4, lsr #12
+ 560 05a0 0FCAC4E3 	  bic r12, r4, #0xF000
+ 561              	
+ 562 05a4 03E08EE2 	  add r14, r14, #3
+ 563 05a8 0CC041E0 	  sub r12, r1, r12
+ 564 05ac 01C04CE2 	  sub r12, r12, #1
+ 565              	
+ 566              	 3:
+ 567 05b0 010011E3 	  tst r1, #1
+ 568 05b4 0150DC04 	  ldreqb r5, [ r12 ], #1
+ 569 05b8 0140DC14 	  ldrneb r4, [ r12 ], #1
+ 570 05bc 04448511 	  orrne r4, r5, r4, lsl #8
+ 571 05c0 B1404111 	  strneh r4, [ r1, #-1 ]
+ 572 05c4 011081E2 	  add r1, r1, #1
+ 573              	
+ 574 05c8 012052E2 	  subs r2, r2, #1
+ 575 05cc 2000BD08 	  ldmeqia sp!, { r5 }
+ 576 05d0 F7FEFF0A 	  beq swi_complete
+ 577              	
+ 578 05d4 01E05EE2 	  subs r14, r14, #1
+ 579 05d8 F4FFFF1A 	  bne 3b
+ 580              	
+ 581 05dc 8330B0E1 	  movs r3, r3, lsl #1
+ 582 05e0 E8FFFF5A 	  bpl 1b
+ 583 05e4 E5FFFFEA 	  b 0b
+ 584              	
+ 585              	
+ 586              	 2:
+ 587 05e8 010011E3 	  tst r1, #1
+ 588 05ec 0150D004 	  ldreqb r5, [ r0 ], #1
+ 589 05f0 0140D014 	  ldrneb r4, [ r0 ], #1
+ 590 05f4 04448511 	  orrne r4, r5, r4, lsl #8
+ 591 05f8 B1404111 	  strneh r4, [ r1, #-1 ]
+ 592 05fc 011081E2 	  add r1, r1, #1
+ 593              	
+ 594 0600 012052E2 	  subs r2, r2, #1
+ 595 0604 2000BD08 	  ldmeqia sp!, { r5 }
+ 596 0608 E9FEFF0A 	  beq swi_complete
+ 597              	
+ 598 060c 8330B0E1 	  movs r3, r3, lsl #1
+ 599 0610 DCFFFF5A 	  bpl 1b
+ 600 0614 D9FFFFEA 	  b 0b
+ 601              	
+ARM GAS  /tmp/ccYhitJT.s 			page 12
+
+
+ 602              	
+ 603              	
+ 604              	swi_huffman_decompress:
+ 605 0618 E5FEFFEA 	  b swi_complete
+ 606              	# 778 "bios_common.S"
+ 607              	swi_runlength_decompress_vram:
+ 608              	swi_runlength_decompress_wram:
+ 609 061c 043090E4 	  ldr r3, [ r0 ], #4
+ 610              	
+ 611 0620 2324A0E1 	  mov r2, r3, lsr #8
+ 612              	
+ 613              	 0:
+ 614 0624 0130D0E4 	  ldrb r3, [ r0 ], #1
+ 615 0628 800013E3 	  tst r3, #0x80
+ 616 062c 7F3003E2 	  and r3, r3, #0x7F
+ 617 0630 0700000A 	  beq 1f
+ 618              	
+ 619 0634 01C0D0E4 	  ldrb r12, [ r0 ], #1
+ 620 0638 033083E2 	  add r3, r3, #3
+ 621              	
+ 622              	 2:
+ 623 063c 01C0C1E4 	  strb r12, [ r1 ], #1
+ 624 0640 012052E2 	  subs r2, r2, #1
+ 625 0644 DAFEFF0A 	  beq swi_complete
+ 626              	
+ 627 0648 013053E2 	  subs r3, r3, #1
+ 628 064c FAFFFF1A 	  bne 2b
+ 629              	
+ 630 0650 F3FFFFEA 	  b 0b
+ 631              	
+ 632              	 1:
+ 633 0654 013083E2 	  add r3, r3, #1
+ 634              	
+ 635              	 2:
+ 636 0658 01C0D0E4 	  ldrb r12, [ r0 ], #1
+ 637 065c 012052E2 	  subs r2, r2, #1
+ 638 0660 01C0C1E4 	  strb r12, [ r1 ], #1
+ 639              	
+ 640 0664 D2FEFF0A 	  beq swi_complete
+ 641              	
+ 642 0668 013053E2 	  subs r3, r3, #1
+ 643 066c F9FFFF1A 	  bne 2b
+ 644              	
+ 645 0670 EBFFFFEA 	  b 0b
+ 646              	# 832 "bios_common.S"
+ 647              	swi_diff_8bit_unfilter_wram:
+ 648 0674 043090E4 	  ldr r3, [ r0 ], #4
+ 649              	
+ 650 0678 01C0D0E4 	  ldrb r12, [ r0 ], #1
+ 651 067c 2324A0E1 	  mov r2, r3, lsr #8
+ 652              	
+ 653 0680 01C0C1E4 	  strb r12, [ r1 ], #1
+ 654 0684 012042E2 	  sub r2, r2, #1
+ 655              	
+ 656              	 0:
+ 657 0688 0130D0E4 	  ldrb r3, [ r0 ], #1
+ 658 068c 012052E2 	  subs r2, r2, #1
+ARM GAS  /tmp/ccYhitJT.s 			page 13
+
+
+ 659 0690 03C08CE0 	  add r12, r12, r3
+ 660 0694 01C0C1E4 	  strb r12, [ r1 ], #1
+ 661 0698 FAFFFF1A 	  bne 0b
+ 662              	
+ 663 069c C4FEFFEA 	  b swi_complete
+ 664              	
+ 665              	
+ 666              	swi_diff_16bit_unfilter:
+ 667 06a0 043090E4 	  ldr r3, [ r0 ], #4
+ 668              	
+ 669 06a4 B2C0D0E0 	  ldrh r12, [ r0 ], #2
+ 670 06a8 2324A0E1 	  mov r2, r3, lsr #8
+ 671              	
+ 672 06ac B2C0C1E0 	  strh r12, [ r1 ], #2
+ 673 06b0 0120C2E3 	  bic r2, r2, #0x1
+ 674              	
+ 675 06b4 022042E2 	  sub r2, r2, #2
+ 676              	
+ 677              	 0:
+ 678 06b8 B230D0E0 	  ldrh r3, [ r0 ], #2
+ 679 06bc 022052E2 	  subs r2, r2, #2
+ 680 06c0 03C08CE0 	  add r12, r12, r3
+ 681 06c4 B2C0C1E0 	  strh r12, [ r1 ], #2
+ 682 06c8 FAFFFF1A 	  bne 0b
+ 683              	
+ 684 06cc B8FEFFEA 	  b swi_complete
+ 685              	# 1108 "bios_common.S"
+ 686              	swi_custom_halt_post:
+ 687 06d0 0113A0E3 	  mov r1, #0x4000000
+ 688              	
+ 689              	
+ 690              	
+ 691              	
+ 692 06d4 0003C1E5 	  strb r0, [ r1, #0x300 ]
+ 693              	
+ 694              	
+ 695 06d8 B5FEFFEA 	  b swi_complete
+ 696              	
+ 697              	
+ 698              	interrupt_handler:
+ 699              	
+ 700              	
+ 701 06dc 0F502DE9 	  stmdb sp!, { r0 - r3, r12, lr }
+ 702              	
+ 703              	
+ 704              	
+ 705 06e0 110F19EE 	  mrc p15, 0, r0, cr9, cr1, 0
+ 706 06e4 FF00C0E3 	  bic r0, r0, #0xFF
+ 707              	
+ 708              	
+ 709 06e8 010980E2 	  add r0, r0, #0x4000
+ 710              	
+ 711              	
+ 712              	
+ 713              	
+ 714              	
+ 715              	
+ARM GAS  /tmp/ccYhitJT.s 			page 14
+
+
+ 716 06ec 0FE0A0E1 	  mov lr, pc
+ 717 06f0 04F010E5 	  ldr pc, [ r0, #-4 ]
+ 718              	
+ 719              	
+ 720 06f4 0F50BDE8 	  ldmia sp!, { r0 - r3, r12, lr }
+ 721 06f8 04F05EE2 	  subs pc, lr, #4
+ 722              	# 1153 "bios_common.S"
+ 723              	stack_pointer_irq:
+ 724 06fc DCFF8003 	  .word 0x0380ffdc
+ 725              	
+ 726              	swi_soft_reset:
+ 727              	
+ 728 0700 0103A0E3 	  mov r0, #0x4000000
+ 729 0704 8010A0E3 	  mov r1, #0x80
+ 730 0708 0020A0E3 	  mov r2, #0
+ 731              	
+ 732              	
+ 733              	 0:
+ 734 070c 042020E5 	  str r2, [ r0, #-4 ]!
+ 735 0710 011051E2 	  subs r1, r1, #1
+ 736 0714 FCFFFF1A 	  bne 0b
+ 737              	
+ 738              	
+ 739 0718 24101FE5 	  ldr r1, stack_pointer_irq
+ 740              	
+ 741              	
+ 742 071c D330A0E3 	  mov r3, #0xd3
+ 743 0720 03F02FE1 	  msr CPSR_fsxc, r3
+ 744              	
+ 745 0724 01D0A0E1 	  mov sp, r1
+ 746 0728 02E0A0E1 	  mov lr, r2
+ 747 072c 02F06FE1 	  msr SPSR_fsxc, r2
+ 748              	
+ 749              	
+ 750 0730 D230A0E3 	  mov r3, #0xd2
+ 751 0734 03F02FE1 	  msr CPSR_fsxc, r3
+ 752              	
+ 753 0738 2CD041E2 	  sub sp, r1, #(0xdc - 0xb0)
+ 754 073c 02E0A0E1 	  mov lr, r2
+ 755 0740 02F06FE1 	  msr SPSR_fsxc, r2
+ 756              	
+ 757              	
+ 758 0744 5F30A0E3 	  mov r3, #0x5f
+ 759 0748 03F02FE1 	  msr CPSR_fsxc, r3
+ 760              	
+ 761 074c DCD041E2 	  sub sp, r1, #0xdc
+ 762              	
+ 763              	
+ 764 0750 FF1F90E8 	  ldmia r0, { r0 - r12 }
+ 765 0754 0EF0B0E1 	  movs pc, lr
+ 766              	# 1204 "bios_common.S"
+ 767 0758 00000000 	.org 4096
+ 767      00000000 
+ 767      00000000 
+ 767      00000000 
+ 767      00000000 
+ARM GAS  /tmp/ccYhitJT.s 			page 15
+
+
+DEFINED SYMBOLS
+     /tmp/ccYhitJT.s:53     .text:00000100 boot_handler
+     /tmp/ccYhitJT.s:38     .text:00000000 $a
+     /tmp/ccYhitJT.s:58     .text:00000104 unhandled_exception
+     /tmp/ccYhitJT.s:62     .text:00000108 swi_handler
+     /tmp/ccYhitJT.s:698    .text:000006dc interrupt_handler
+     /tmp/ccYhitJT.s:51     .text:00000020 $d
+     /tmp/ccYhitJT.s:55     .text:00000100 $a
+     /tmp/ccYhitJT.s:95     .text:00000138 $d
+     /tmp/ccYhitJT.s:726    .text:00000700 swi_soft_reset
+     /tmp/ccYhitJT.s:127    .text:000001b4 swi_invalid
+     /tmp/ccYhitJT.s:164    .text:000001e0 swi_wait_by_loop
+     /tmp/ccYhitJT.s:209    .text:00000220 swi_interrupt_wait
+     /tmp/ccYhitJT.s:202    .text:00000218 swi_vblank_interrupt_wait
+     /tmp/ccYhitJT.s:153    .text:000001d4 swi_halt
+     /tmp/ccYhitJT.s:242    .text:0000024c swi_divide
+     /tmp/ccYhitJT.s:284    .text:000002a8 swi_cpu_set
+     /tmp/ccYhitJT.s:342    .text:00000328 swi_cpu_fast_set
+     /tmp/ccYhitJT.s:370    .text:00000368 swi_sqrt
+     /tmp/ccYhitJT.s:390    .text:000003b4 swi_get_crc16
+     /tmp/ccYhitJT.s:417    .text:00000454 swi_is_debugger
+     /tmp/ccYhitJT.s:421    .text:0000045c swi_bit_unpack
+     /tmp/ccYhitJT.s:480    .text:000004f0 swi_lz77_decompress_wram
+     /tmp/ccYhitJT.s:534    .text:0000056c swi_lz77_decompress_vram
+     /tmp/ccYhitJT.s:604    .text:00000618 swi_huffman_decompress
+     /tmp/ccYhitJT.s:608    .text:0000061c swi_runlength_decompress_wram
+     /tmp/ccYhitJT.s:607    .text:0000061c swi_runlength_decompress_vram
+     /tmp/ccYhitJT.s:647    .text:00000674 swi_diff_8bit_unfilter_wram
+     /tmp/ccYhitJT.s:666    .text:000006a0 swi_diff_16bit_unfilter
+     /tmp/ccYhitJT.s:686    .text:000006d0 swi_custom_halt_post
+     /tmp/ccYhitJT.s:131    .text:000001b4 swi_complete
+     /tmp/ccYhitJT.s:133    .text:000001b4 $a
+     /tmp/ccYhitJT.s:150    .text:000001d0 padding_a
+     /tmp/ccYhitJT.s:151    .text:000001d0 $d
+     /tmp/ccYhitJT.s:159    .text:000001d4 $a
+     /tmp/ccYhitJT.s:171    .text:000001ec interrupt_check
+     /tmp/ccYhitJT.s:233    .text:00000240 swi_interrupt_check_first
+     /tmp/ccYhitJT.s:316    .text:000002f0 copy_32bit
+     /tmp/ccYhitJT.s:292    .text:000002b8 copy_16bit
+     /tmp/ccYhitJT.s:306    .text:000002dc set_16bit
+     /tmp/ccYhitJT.s:330    .text:00000314 set_32bit
+     /tmp/ccYhitJT.s:360    .text:00000354 fast_set_32bit
+     /tmp/ccYhitJT.s:386    .text:00000394 crc_table
+     /tmp/ccYhitJT.s:387    .text:00000394 $d
+     /tmp/ccYhitJT.s:391    .text:000003b4 $a
+     /tmp/ccYhitJT.s:723    .text:000006fc stack_pointer_irq
+     /tmp/ccYhitJT.s:724    .text:000006fc $d
+     /tmp/ccYhitJT.s:728    .text:00000700 $a
+
+NO UNDEFINED SYMBOLS

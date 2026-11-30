@@ -2412,7 +2412,6 @@ CheckNDSVideo()
         EXTRA_CFLAGS="$EXTRA_CFLAGS -I../detour"
         EXTRA_CFLAGS="$EXTRA_CFLAGS -I../common"
         EXTRA_CFLAGS="$EXTRA_CFLAGS -I../inc/sdl2"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I/opt/mini/arm-buildroot-linux-gnueabihf/sysroot/usr/include/SDL2"
 
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lEGL"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lGLESv2"
@@ -2429,11 +2428,12 @@ CheckNDSVideo()
         SUMMARY_video="${SUMMARY_video} nds_video"
     fi
 
-    if test x$MOD = xmiyoo_mini; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DMIYOO_MINI"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../inc/mini"
+    if test x$MOD = xmmf; then
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -DMMF"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../inc/mmf"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -I/opt/mmf/arm-buildroot-linux-gnueabihf/sysroot/usr/include/SDL2"
 
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -L../lib/mini"
+        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -L../lib/mmf"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_ao"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_gfx"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_sys"
@@ -2441,55 +2441,11 @@ CheckNDSVideo()
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_common"
     fi
 
-    if test x$MOD = xmiyoo_flip; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DMIYOO_FLIP"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I/opt/mini/arm-buildroot-linux-gnueabihf/sysroot/usr/include/libdrm"
-
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -ldrm -lgbm"
-
-        AC_DEFINE(SDL_JOYSTICK_NDS, 1, [ ])
-        SOURCES="$SOURCES $srcdir/src/joystick/nds/*.c"
-        have_joystick=yes
-    fi
-
-    if test x$MOD = xtrimui_smart; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DTRIMUI_SMART"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../inc/trimui"
-    fi
-
-    if test x$MOD = xfxtec_qx1000; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DFXTEC_QX1000"
+    if test x$MOD = xxt897; then
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -DXT897"
 
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lwayland-egl"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lwayland-client"
-    fi
-
-    if test x$MOD = xmoto_xt897; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DMOTO_XT897"
-
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lwayland-egl"
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lwayland-client"
-    fi
-
-    if test x$MOD = xgkd_pixel2; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DGKD_PIXEL2"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../runner"
-
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS"
-    fi
-
-    if test x$MOD = xgkd_miniplus; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DGKD_MINIPLUS"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../runner"
-
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS"
-    fi
-
-    if test x$MOD = xtrimui_brick; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DTRIMUI_BRICK"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../runner"
-
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS"
     fi
 
     if test x$MOD = xut; then
@@ -3796,16 +3752,10 @@ case "$host" in
         esac
 
         case "$MOD" in
-            *ut*)               CheckNDSVideo ;;
-            *miyoo_mini*)       CheckNDSVideo ;;
-            *miyoo_flip*)       CheckNDSVideo ;;
-            *trimui_smart*)     CheckNDSVideo ;;
-            *trimui_brick*)     CheckNDSVideo ;;
-            *gkd_pixel2*)       CheckNDSVideo ;;
-            *gkd_miniplus*)     CheckNDSVideo ;;
-            *moto_xt897*)       CheckNDSVideo ;;
-            *fxtec_qx1000*)     CheckNDSVideo ;;
-            *)                  CheckVisibilityHidden ;;
+            *ut*)       CheckNDSVideo ;;
+            *mmf*)      CheckNDSVideo ;;
+            *xt897*)    CheckNDSVideo ;;
+            *)          CheckVisibilityHidden ;;
         esac
 
         CheckDeclarationAfterStatement

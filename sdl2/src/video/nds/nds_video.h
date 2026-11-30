@@ -1,5 +1,5 @@
 // LGPL-2.1 License
-// (C) 2025 Steward Fu <steward.fu@gmail.com>
+// (C) 2026 Steward Fu <steward.fu@gmail.com>
 
 #ifndef __NDS_VIDEO_H__
 #define __NDS_VIDEO_H__
@@ -11,16 +11,9 @@
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897) || defined(UT)
+#if defined(XT897) || defined(UT)
 #include <wayland-client.h>
 #include <wayland-egl.h>
-#endif
-
-#if defined(MIYOO_FLIP)
-#include <gbm.h>
-#include <xf86drm.h>
-#include <xf86drmMode.h>
-#include <EGL/eglext.h>
 #endif
 
 #include "../../SDL_internal.h"
@@ -45,26 +38,14 @@
 #include "hook.h"
 #include "common.h"
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
 #include "mi_sys.h"
 #include "mi_gfx.h"
 #endif
 
-#if defined(TRIMUI_SMART)
-#include "smart.h"
-#endif
-
-#if defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK) || defined(UT)
-#include "runner.h"
-#endif
-
-#if defined(TRIMUI_SMART)
-#define FONT_SIZE 12
-#else
 #define FONT_SIZE 24
-#endif
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
 #define REDRAW_BG_CNT 120
 #else
 #define REDRAW_BG_CNT 1
@@ -86,63 +67,24 @@ typedef enum {
 #define SCREEN_H        480
 #define WL_WIN_W        640
 #define WL_WIN_H        480
+#define INIT_CPU_CORE   2
 #define MAX_CPU_CORE    2
 #endif
 
-#if defined(MIYOO_FLIP)
+#if defined(MMF)
 #define SCREEN_W        640
 #define SCREEN_H        480
 #define INIT_CPU_CORE   2
-#define MAX_CPU_CORE    4
+#define MAX_CPU_CORE    2
 #endif
 
-#if defined(MIYOO_MINI)
-#define SCREEN_W        640
-#define SCREEN_H        480
-#endif
-
-#if defined(TRIMUI_SMART)
-#define SCREEN_W        320
-#define SCREEN_H        240
-#define ION_W           NDS_Wx2
-#define ION_H           NDS_Hx2
-#endif
-
-#if defined(FXTEC_QX1000)
-#define WL_WIN_W        1080
-#define WL_WIN_H        2160
-#define SCREEN_W        640
-#define SCREEN_H        480
-#endif
-
-#if defined(MOTO_XT897)
+#if defined(XT897)
 #define WL_WIN_W        540
 #define WL_WIN_H        960
 #define SCREEN_W        640
 #define SCREEN_H        480
 #define INIT_CPU_CORE   2
 #define MAX_CPU_CORE    2
-#endif
-
-#if defined(TRIMUI_BRICK)
-#define SCREEN_W        640
-#define SCREEN_H        480
-#define INIT_CPU_CORE   2
-#define MAX_CPU_CORE    4
-#endif
-
-#if defined(GKD_PIXEL2)
-#define SCREEN_W        640
-#define SCREEN_H        480
-#define INIT_CPU_CORE   2
-#define MAX_CPU_CORE    4
-#endif
-
-#if defined(GKD_MINIPLUS)
-#define SCREEN_W        640
-#define SCREEN_H        480
-#define INIT_CPU_CORE   2
-#define MAX_CPU_CORE    4
 #endif
 
 #define NDS_STATE_SAVE  1
@@ -161,7 +103,7 @@ typedef enum {
 #define HOTKEY_BIND_SELECT  1
 
 typedef enum {
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     ROTATE_90 = E_MI_GFX_ROTATE_90,
     ROTATE_180 = E_MI_GFX_ROTATE_180,
     ROTATE_270 = E_MI_GFX_ROTATE_270,
@@ -173,7 +115,7 @@ typedef enum {
 } roatet_type_t;
 
 typedef enum {
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     FMT_RGB565 = E_MI_GFX_FMT_RGB565,
     FMT_ARGB888 = E_MI_GFX_FMT_ARGB8888
 #else
@@ -182,14 +124,8 @@ typedef enum {
 #endif
 } gfx_fmt_t;
 
-#if defined(TRIMUI_SMART)
-#define MENU_W              SCREEN_W
-#define MENU_H              SCREEN_H
-#else
 #define MENU_W              LAYOUT_BG_W
 #define MENU_H              LAYOUT_BG_H
-#endif
-
 #define SCREEN_BUF_SIZE     (SCREEN_W * SCREEN_H * 4)
 #define SCREEN_BUF_SIZEx2   (SCREEN_W * SCREEN_H * 4 * 2)
 #define MAX_LAYOUT_MODE     32
@@ -243,7 +179,7 @@ typedef struct {
 
     int max_shader;
 
-#if defined(FXTEC_QX1000) || defined(MOTO_XT897) || defined(UT)
+#if defined(XT897) || defined(UT)
     struct {
         struct wl_shell *shell;
         struct wl_region *region;
@@ -263,7 +199,7 @@ typedef struct {
     } wl;
 #endif
 
-#if defined(MIYOO_FLIP) || defined(FXTEC_QX1000) || defined(MOTO_XT897) || defined(UT)
+#if defined(XT897) || defined(UT)
     struct {
         EGLConfig config;
         EGLDisplay display;
@@ -283,46 +219,11 @@ typedef struct {
             GLint screen;
             GLint tex_sample;
         } frag;
-
-#if !defined(FXTEC_QX1000) && !defined(MOTO_XT897)
-        int mem_fd;
-        uint8_t* ccu_mem;
-        uint8_t* dac_mem;
-        uint32_t *vol_ptr;
-        uint32_t *cpu_ptr;
-#endif
     } egl;
 #endif
 
-#if defined(MIYOO_FLIP)
-    struct {
-        int fd;
-        int fb;
-        int pre_fb;
-        volatile int wait_for_flip;
-
-        drmModeRes *res;
-        drmModeCrtc *crtc;
-        drmModeEncoder *enc;
-        drmModeConnector *conn;
-        PFNEGLGETPLATFORMDISPLAYEXTPROC pfn;
-
-        struct gbm_bo *bo;
-        struct gbm_bo *pre_bo;
-        struct gbm_device *gbm;
-        struct gbm_surface *gs;
-    } drm;
-#endif
-
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     int sar_fd;
-#endif
-
-#if defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK) || defined(UT)
-    struct {
-        int fd;
-        shm_buf_t *buf;
-    } shm;
 #endif
 
     struct {
@@ -333,12 +234,12 @@ typedef struct {
         int cur_sel;
         void *virt_addr[2][2];
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
         MI_PHY phy_addr[2][2];
 #endif
     } lcd;
 
-#if defined(MIYOO_MINI)
+#if defined(MMF)
     struct {
         void *virt_addr;
         MI_PHY phy_addr;
@@ -350,36 +251,14 @@ typedef struct {
         struct fb_var_screeninfo var_info;
         struct fb_fix_screeninfo fix_info;
 
-#if defined(MIYOO_FLIP) || defined(GKD_PIXEL2) || defined(GKD_MINIPLUS) || defined(TRIMUI_BRICK)
-        void *virt_addr;
-#endif
-
-#if defined(MIYOO_MINI)
+#if defined(MMF)
         void *virt_addr;
         MI_PHY phy_addr;
-#endif
-
-#if defined(TRIMUI_SMART)
-        int flip;
 #endif
     } fb;
 
     struct {
-#if defined(TRIMUI_SMART) || defined(UT)
-#if defined(UT)
-        ion_alloc_info_t ion;
-#else
-        int ion_fd;
-        int mem_fd;
-        int disp_fd;
-        uint32_t *mem;
-        ion_alloc_info_t ion;
-        disp_layer_config buf;
-        disp_layer_config disp;
-#endif
-#endif
-
-#if defined(MIYOO_MINI)
+#if defined(MMF)
         MI_GFX_Opt_t opt;
 
         struct {
@@ -428,18 +307,12 @@ typedef struct {
         int max_mode;
         layout_mode_t mode[MAX_LAYOUT_MODE];
 
-#if defined(TRIMUI_SMART)
-        int pre_mode;
-        int restore;
-#endif
-
-#if defined(MIYOO_MINI) || defined(UT)
+#if defined(MMF) || defined(UT)
         struct {
             int sel;
             int max_cnt;
         } mask;
 #endif
-
     } layout;
 
     struct {
