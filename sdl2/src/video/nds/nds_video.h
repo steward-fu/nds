@@ -72,8 +72,8 @@ typedef enum {
 #endif
 
 #if defined(MMF)
-#define SCREEN_W        640
-#define SCREEN_H        480
+#define SCREEN_W        752
+#define SCREEN_H        560
 #define INIT_CPU_CORE   2
 #define MAX_CPU_CORE    2
 #endif
