@@ -974,6 +974,24 @@ TEST(detour, quit_hook)
 }
 #endif
 
+int printf(const char *format, ...)
+{
+    static int (*real_vprintf)(const char *, va_list);
+
+    int ret = 0;
+    va_list ap = { 0 };
+
+    if (!real_vprintf) {
+        real_vprintf = dlsym(RTLD_NEXT, "vprintf");
+    }
+
+    va_start(ap, format);
+    ret = real_vprintf(format, ap);
+    va_end(ap);
+
+    return ret;
+}
+
 int __printf_chk(int flag, const char *format, ...)
 {
     static int init = 0;
