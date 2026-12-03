@@ -21,6 +21,12 @@
 #include "hook.h"
 #include "common.h"
 
+#if defined(PFC)
+uint32_t pfc_render_polygon_setup_perspective_steps = 0;
+uint32_t pfc_render_scanline_palette_lookup_8bpp = 0;
+uint32_t pfc_render_polygon_writeback_1x = 0;
+#endif
+
 nds_hook myhook = { 0 };
 extern nds_config myconfig;
 
@@ -713,7 +719,8 @@ static int init_table(void)
     myhook.fun.set_screen_swap = (void *)0x080a88fc;
     myhook.fun.get_screen_ptr = (void *)0x080a890c;
     myhook.fun.spu_adpcm_decode_block = (void *)0x0808d268;
-    myhook.fun.render_scanline_tiled_4bpp = (void *)0x080bcf74;
+    myhook.fun.render_polygon_writeback_1x = (void *)0x080c3530;
+    myhook.fun.render_scanline_palette_lookup_8bpp = (void *)0x080bcab0;
     myhook.fun.render_polygon_setup_perspective_steps = (void *)0x080c1cd4;
     myhook.fun.printf_chk = (void *)0x08004a04;
     myhook.fun.puts = (void *)0x0800405c;
@@ -798,6 +805,53 @@ TEST(detour, prehook_save_directory_config_file)
 }
 #endif
 
+int toggle_micphone(void)
+{
+    const int buf_size = 65536;
+    static int need_clean = 0;
+
+    myhook.use_mic ^= 1;
+    if (myhook.use_mic) {
+        int cc = 0;
+        int16_t *p = (uint16_t *)myhook.var.system.spu.audio->capture_buffer;
+
+        *myhook.var.capture_handle = 1;
+        *myhook.var.system.micphone_status = 2;
+
+        need_clean = 1;
+        for (cc = 0; cc < buf_size; cc++) {
+            p[cc] = rand();
+        }
+    }
+    else if (need_clean) {
+        need_clean = 0;
+        memset(
+            myhook.var.system.spu.audio->capture_buffer,
+            0,
+            sizeof(int16_t) * buf_size
+        );
+    }
+}
+
+#if defined(UT)
+TEST(detour, toggle_micphone)
+{
+}
+#endif
+
+#if defined(UT)
+void render_polygon_setup_perspective_steps(void)
+{
+}
+#endif
+
+#if defined(UT)
+TEST(detour, render_polygon_setup_perspective_steps)
+{
+    render_polygon_setup_perspective_steps();
+    TEST_PASS();
+}
+#endif
 int init_hook(const char *home, size_t page, const char *path)
 {
     page_size = page;
@@ -844,6 +898,18 @@ int init_hook(const char *home, size_t page, const char *path)
     );
 
     add_prehook(
+        (void *)myhook.fun.render_polygon_writeback_1x,
+        render_polygon_writeback_1x,
+        NULL
+    );
+
+    add_prehook(
+        (void *)myhook.fun.render_scanline_palette_lookup_8bpp,
+        render_scanline_palette_lookup_8bpp,
+        NULL
+    );
+
+    add_prehook(
         (void *)myhook.fun.render_polygon_setup_perspective_steps,
         render_polygon_setup_perspective_steps,
         NULL
@@ -875,6 +941,14 @@ int quit_hook(void)
 {
     trace("call %s()\n", __func__);
 
+#if defined(PFC)
+    printf("+++ Profile Function Call +++\n");
+    printf("%08d = render_polygon_setup_perspective_steps\n", pfc_render_polygon_setup_perspective_steps);
+    printf("%08d = render_scanline_palette_lookup_8bpp\n", pfc_render_scanline_palette_lookup_8bpp);
+    printf("%08d = render_polygon_writeback_1x\n", pfc_render_polygon_writeback_1x);
+    printf("--- Profile Function Call ---\n");
+#endif
+
     return 0;
 }
 
@@ -882,54 +956,6 @@ int quit_hook(void)
 TEST(detour, quit_hook)
 {
     TEST_ASSERT_EQUAL_INT(0, quit_hook());
-}
-#endif
-
-int toggle_micphone(void)
-{
-    const int buf_size = 65536;
-    static int need_clean = 0;
-
-    myhook.use_mic ^= 1;
-    if (myhook.use_mic) {
-        int cc = 0;
-        int16_t *p = (uint16_t *)myhook.var.system.spu.audio->capture_buffer;
-
-        *myhook.var.capture_handle = 1;
-        *myhook.var.system.micphone_status = 2;
-
-        need_clean = 1;
-        for (cc = 0; cc < buf_size; cc++) {
-            p[cc] = rand();
-        }
-    }
-    else if (need_clean) {
-        need_clean = 0;
-        memset(
-            myhook.var.system.spu.audio->capture_buffer,
-            0,
-            sizeof(int16_t) * buf_size
-        );
-    }
-}
-
-#if defined(UT)
-TEST(detour, toggle_micphone)
-{
-}
-#endif
-
-#if defined(UT)
-void render_polygon_setup_perspective_steps(void)
-{
-}
-#endif
-
-#if defined(UT)
-TEST(detour, render_polygon_setup_perspective_steps)
-{
-    render_polygon_setup_perspective_steps();
-    TEST_PASS();
 }
 #endif
 

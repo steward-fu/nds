@@ -225,7 +225,8 @@ typedef struct {
     void *set_screen_scale_factor;
     void *get_screen_ptr;
     void *spu_adpcm_decode_block;
-    void *render_scanline_tiled_4bpp;
+    void *render_polygon_writeback_1x;
+    void *render_scanline_palette_lookup_8bpp;
     void *render_polygon_setup_perspective_steps;
     void *puts;
     void *printf_chk;
@@ -348,6 +349,9 @@ int set_fast_forward(uint8_t v);
 int unlock_area(const void *);
 int toggle_micphone(void);
 int add_prehook(void *, void *, uint8_t *);
+
+void render_polygon_writeback_1x(void);
+void render_scanline_palette_lookup_8bpp(void);
 void render_polygon_setup_perspective_steps(void);
 
 #ifdef __cplusplus

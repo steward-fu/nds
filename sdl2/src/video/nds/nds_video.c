@@ -126,9 +126,11 @@ static SDL_Rect def_layout_pos[][2] = {
 
 #if defined(XT897)
     // LAYOUT_MODE_C0
-    {{ 0, 0, 160, 120 }, { 0, 0, 640, 480 }},
+    {{ 0, 0, 0, 0 }, { 0, 0, 0, 0 }},
     // LAYOUT_MODE_C1
-    {{ 0, 0, 0, 0 }, { 0, 0, 640, 480 }},
+    {{ 0, 0, 0, 0 }, { 0, 0, 0, 0 }},
+    // LAYOUT_MODE_C1
+    {{ 0, 0, 0, 0 }, { 0, 0, 0, 0 }},
 #endif
 };
 
@@ -5076,16 +5078,27 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         break;
     case LAYOUT_MODE_C0:
         myvideo.layout.mode[mode].screen[0].x = 0;
-        myvideo.layout.mode[mode].screen[0].y = (540 - 442) / 2;
-        myvideo.layout.mode[mode].screen[0].w = 588;
-        myvideo.layout.mode[mode].screen[0].h = 442;
+        myvideo.layout.mode[mode].screen[0].y = 0;
+        myvideo.layout.mode[mode].screen[0].w = 720;
+        myvideo.layout.mode[mode].screen[0].h = 540;
 
-        myvideo.layout.mode[mode].screen[1].x = 588;
-        myvideo.layout.mode[mode].screen[1].y = (540 - 278) / 2;
-        myvideo.layout.mode[mode].screen[1].w = 372;
-        myvideo.layout.mode[mode].screen[1].h = 278;
+        myvideo.layout.mode[mode].screen[1].x = 720;
+        myvideo.layout.mode[mode].screen[1].y = (540 - 180) / 2;
+        myvideo.layout.mode[mode].screen[1].w = 240;
+        myvideo.layout.mode[mode].screen[1].h = 180;
         break;
     case LAYOUT_MODE_C1:
+        myvideo.layout.mode[mode].screen[1].x = 0;
+        myvideo.layout.mode[mode].screen[1].y = 0;
+        myvideo.layout.mode[mode].screen[1].w = 960;
+        myvideo.layout.mode[mode].screen[1].h = 540;
+
+        myvideo.layout.mode[mode].screen[0].x = 0;
+        myvideo.layout.mode[mode].screen[0].y = 0;
+        myvideo.layout.mode[mode].screen[0].w = 0;
+        myvideo.layout.mode[mode].screen[0].h = 0;
+        break;
+    case LAYOUT_MODE_C2:
         myvideo.layout.mode[mode].screen[1].x = 0;
         myvideo.layout.mode[mode].screen[1].y = 90;
         myvideo.layout.mode[mode].screen[1].w = 480;
@@ -5201,6 +5214,7 @@ static int free_layout_mode(void)
 #if defined(XT897)
     add_layout_mode(LAYOUT_MODE_C0, 0, NULL, 0, 0);
     add_layout_mode(LAYOUT_MODE_C1, 0, NULL, 0, 0);
+    add_layout_mode(LAYOUT_MODE_C2, 0, NULL, 0, 0);
 #endif
 
     return 0;
@@ -6185,6 +6199,25 @@ static int draw_small_win(int sx, int sy, uint32_t mode, SDL_Surface *surf)
         );
         break;
     case LAYOUT_MODE_C1:
+        rt.x = sx;
+        rt.y = sy;
+        rt.w = 128;
+        rt.h = 96;
+        SDL_FillRect(surf, &rt, SDL_MapRGB(surf->format, 0x00, 0x80, 0x00));
+        
+        rt.w = 64;
+        rt.h = 64;
+        rt.x = sx + ((128 - (rt.w * 2)) / 2);
+        rt.y = sy + ((96 - rt.h) / 2);
+        SDL_FillRect(surf, &rt, SDL_MapRGB(surf->format, 0x80, 0x00, 0x00));
+        
+        rt.w = 64;
+        rt.h = 64;
+        rt.x = sx + ((128 - (rt.w * 2)) / 2) + rt.w;
+        rt.y = sy + ((96 - rt.h) / 2);
+        SDL_FillRect(surf, &rt, SDL_MapRGB(surf->format, 0x00, 0x00, 0x80));
+        break;
+    case LAYOUT_MODE_C2:
         rt.x = sx;
         rt.y = sy;
         rt.w = 128;
