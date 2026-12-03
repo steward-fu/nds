@@ -11,7 +11,7 @@ pattern = re.compile(
 with open('detour/disasm.S', 'r') as f:
     lines = f.readlines()
 
-relist = [
+disasm_list = [
     'vst1',
     'vtbl',
     'vld1',
@@ -20,6 +20,11 @@ relist = [
     'vcvt',
     'simdExpand',
     'param',
+    'system',
+    'poly_out',
+    'DAT_0808de8c',
+    'DAT_0808de90',
+    'translation_cache',
 ]
 
 replace_list = [
@@ -33,9 +38,13 @@ replace_list = [
     ),
 ]
 
+func = list()
+
 with open('detour/hook.S', 'w') as f:
     for line in lines:
         line = line.rstrip('\r\n')
+        if '.global' in line:
+            func.append(line.lstrip().split(' ')[1])
 
         m = pattern.match(line)
 
@@ -43,7 +52,7 @@ with open('detour/hook.S', 'w') as f:
             addr, opcode = m.groups()
             original_asm = line[m.end():].strip()
 
-            if any(keyword in original_asm for keyword in relist):
+            if any(keyword in original_asm for keyword in disasm_list):
                 r = subprocess.check_output(
                     ['dis_opcode', opcode],
                     text=True
@@ -65,3 +74,39 @@ with open('detour/hook.S', 'w') as f:
             line = re.sub(old, new, line)
 
         f.write(line + '\n')
+
+f = open('detour/pfc.c', 'w')
+f.write('// LGPL-2.1 License\r\n')
+f.write('// (C) 2026 Steward Fu <steward.fu@gmail.com>\r\n')
+f.write('\r\n')
+f.write('#define _GNU_SOURCE\r\n')
+f.write('#include <stdio.h>\r\n')
+f.write('#include <fcntl.h>\r\n')
+f.write('#include <unistd.h>\r\n')
+f.write('#include <errno.h>\r\n')
+f.write('#include <stdlib.h>\r\n')
+f.write('#include <stdint.h>\r\n')
+f.write('#include <stdarg.h>\r\n')
+f.write('#include <stdbool.h>\r\n')
+f.write('#include <string.h>\r\n')
+f.write('\r\n')
+for x in func:
+    f.write('uint32_t pfc_{} = 0;\r\n'.format(x))
+f.write('\r\n')
+f.write('void print_pfc(void)\r\n')
+f.write('{\r\n')
+f.write('   printf("=== Profile Function Call ===\\r\\n");\r\n')
+for x in func:
+    f.write('    printf("0x%08x = {}\\r\\n", pfc_{});\r\n'.format(x, x))
+f.write('}\r\n')
+f.close()
+
+f = open('detour/pfc.h', 'w')
+f.write('// LGPL-2.1 License\r\n')
+f.write('// (C) 2026 Steward Fu <steward.fu@gmail.com>\r\n')
+f.write('\r\n')
+f.write('void print_pfc(void);\r\n')
+for x in func:
+    f.write('void {}(void);\r\n'.format(x))
+f.close()
+

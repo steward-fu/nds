@@ -1418,16 +1418,14 @@ TEST(sdl2_event, pump_event)
 }
 #endif
 
-void prehook_platform_get_input(uintptr_t p)
+void prehook_platform_get_input(input_struct *input)
 {
     static int pre_tp_x = 0;
     static int pre_tp_y = 0;
     static uint32_t pre_tp_bits = 0;
     static uint32_t pre_key_bits = 0;
 
-    input_struct *input = (input_struct *)(((uint8_t *)p) + NDS_INPUT_OFFSET);
-
-    trace("call %s(p=%p)\n", __func__, input);
+    trace("call %s(input=%p)\n", __func__, input);
 
     if (myvideo.menu.sdl2.enable) {
         send_key_to_menu();
@@ -1445,12 +1443,12 @@ void prehook_platform_get_input(uintptr_t p)
 
     if (pre_key_bits != myevent.input.button_status) {
         pre_key_bits = myevent.input.button_status;
-        if (p) {
+        if (input) {
             input->button_status = myevent.input.button_status;
             trace("button_status=0x%x\n", input->button_status);
         }
         else {
-            error("p is null\n");
+            error("input is null\n");
         }
     }
 
@@ -1462,7 +1460,7 @@ void prehook_platform_get_input(uintptr_t p)
         pre_tp_y = myevent.touch.y;
         pre_tp_bits = myevent.input.touch_status;
 
-        if (p) {
+        if (input) {
             input->touch_x = myevent.touch.x;
             input->touch_y = myevent.touch.y;
             input->touch_status = myevent.input.touch_status;
@@ -1474,7 +1472,7 @@ void prehook_platform_get_input(uintptr_t p)
             );
         }
         else {
-            error("p is null\n");
+            error("input is null\n");
         }
     }
 }

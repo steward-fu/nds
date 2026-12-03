@@ -144,3 +144,48 @@ LAB_080c3568:
     /* 080c359c 01 30 53 e2 */ subs r3, r3, #1
     /* 080c35a0 ea ff ff 1a */ bne LAB_080c3550
     /* 080c35a4 f0 8f bd e8 */ ldmia sp!, {r4, r5, r6, r7, r8, r9, r10, r11, pc}
+
+    .global initialize_spu_noise_table
+initialize_spu_noise_table:
+#if defined(PFC)
+    pfc initialize_spu_noise_table
+#endif
+    /* 0808de54 30 20 9f e5 */ ldr r2, [pc, #48]
+    /* 0808de58 ff 3f 07 e3 */ movw r3, #0x7fff
+    /* 0808de5c 2c c0 9f e5 */ ldr ip, [pc, #44]
+LAB_0808de60:
+    /* 0808de60 01 10 03 e2 */ and r1, r3, #1
+    /* 0808de64 a3 30 a0 e1 */ mov r3, r3, lsr #0x1
+    /* 0808de68 00 00 51 e3 */ cmp r1, #0
+    /* 0808de6c 7f 10 a0 13 */ movne r1, #127
+    /* 0808de70 7f 10 e0 03 */ mvneq r1, #127
+    /* 0808de74 06 0a 23 e2 */ eor r0, r3, #0x6000
+    /* 0808de78 00 30 a0 11 */ cpyne r3, r0
+    /* 0808de7c 01 10 e2 e5 */ strb r1, [r2, #1]!
+    /* 0808de80 0c 00 52 e1 */ cmp r2, r12
+    /* 0808de84 f5 ff ff 1a */ bne LAB_0808de60
+    /* 0808de88 1e ff 2f e1 */ bx lr
+DAT_0808de8c:
+    /* 0808de8c 1f 15 ee 0a */ .word 0xAEE151F
+DAT_0808de90:
+    /* 0808de90 1e 95 ee 0a */ .word 0xAEE951E
+
+    .global initialize_rtc
+initialize_rtc:
+#if defined(PFC)
+    pfc initialize_rtc
+#endif
+    /* 080923b0 00 10 80 e5 */ str r1, [r0]
+    /* 080923b4 1e ff 2f e1 */ bx lr
+
+    .global initialize_translation_cache
+initialize_translation_cache:
+#if defined(PFC)
+    pfc initialize_translation_cache
+#endif
+    /* 080b8914 53 07 80 e2 */ add r0, r0, #21757952
+    /* 080b8918 00 30 a0 e3 */ mov r3, #0x0
+    /* 080b891c 1a 0a 80 e2 */ add r0, r0, #106496
+    /* 080b8920 e8 30 80 e5 */ str r3, [r0, #232]
+    /* 080b8924 ec 30 80 e5 */ str r3, [r0, #236]
+    /* 080b8928 1e ff 2f e1 */ bx lr

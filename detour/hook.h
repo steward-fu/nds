@@ -4,6 +4,8 @@
 #ifndef __HOOK_H__
 #define __HOOK_H__
 
+#include "drastic.h"
+
 #define MAX_STATE_SLOT      32
 #define CODE_FAST_FORWARD   0x08006ad0
 #define ALIGN_ADDR(addr)    ((void*)((size_t)(addr) & ~(page_size - 1)))
@@ -68,20 +70,6 @@ typedef struct {
     uint32_t busy;
 } savestate_thread_data_struct;
 
-typedef struct  {
-    int16_t buffer[65536];
-    int16_t capture_buffer[65536];
-    uint32_t buffer_base;
-    uint32_t buffer_index;
-    uint32_t output_frequency;
-    uint32_t capture_frequency;
-    uint32_t playback_buffer_size;
-    uint8_t enable_output;
-    uint8_t enable_capture;
-    uint8_t synchronize;
-    uint8_t pause_state;
-} audio_struct;
-
 typedef struct {
     uintptr_t *base;
     uint32_t *user_root_path;
@@ -143,7 +131,7 @@ typedef struct {
     } video;
 
     struct {
-        audio_struct *audio;
+        struct audio_struct *audio;
     } spu;
 } system_t;
 
@@ -228,6 +216,9 @@ typedef struct {
     void *render_polygon_writeback_1x;
     void *render_scanline_palette_lookup_8bpp;
     void *render_polygon_setup_perspective_steps;
+    void *initialize_spu_noise_table;
+    void *initialize_rtc;
+    void *initialize_translation_cache;
     void *puts;
     void *printf_chk;
     void *select_quit;
@@ -249,69 +240,6 @@ typedef struct {
     int use_hinge;
 } nds_hook;
 
-typedef enum {
-    BACKUP_TYPE_NONE = 0,
-    BACKUP_TYPE_FLASH,
-    BACKUP_TYPE_EEPROM,
-    BACKUP_TYPE_NAND
-} backup_type_enum;
-
-typedef struct {
-    uint32_t dirty_page_bitmap[2048];
-    char file_path[1024];
-    backup_type_enum type;
-    uint32_t access_address;
-    uint32_t address_mask;
-    uint32_t fix_file_size;
-    uint8_t *data;
-    uint8_t jedec_id[4];
-    uint32_t write_frame_counter;
-    uint16_t mode;
-    uint8_t state;
-    uint8_t status;
-    uint8_t address_bytes;
-    uint8_t state_step;
-    uint8_t firmware;
-    uint8_t footer_written;
-} backup_struct;
-
-typedef struct {
-    int16_t adpcm_sample_cache[64];
-    uint64_t sample_offset;
-    uint64_t frequency_step;
-    uint32_t adpcm_cache_block_offset;
-    uint8_t *io_region;
-    uint8_t *samples;
-    uint32_t sample_address;
-    uint32_t sample_length;
-    uint32_t loop_wrap;
-    int16_t volume_multiplier_left;
-    int16_t volume_multiplier_right;
-    int16_t adpcm_loop_sample;
-    int16_t adpcm_sample;
-    uint8_t format;
-    uint8_t dirty_bits;
-    uint8_t active;
-    uint8_t adpcm_loop_index;
-    uint8_t adpcm_current_index;
-    uint8_t adpcm_looped;
-    uint8_t capture_timer;
-} spu_channel_struct;
-
-typedef struct {
-    void *capture_ptr;
-    void *system;
-    uint32_t button_status;
-    uint32_t touch_x;
-    uint32_t touch_y;
-    uint8_t touch_status;
-    uint8_t touch_pressure;
-    uint32_t last_button_status;
-    uint32_t last_touch_x;
-    uint32_t last_touch_y;
-    uint8_t last_touch_pressure;
-} input_struct;
-
 typedef void (*nds_free)(void *);
 typedef void (*nds_set_screen_swap)(uint32_t);
 typedef void (*nds_set_screen_menu_on)(void);
@@ -321,7 +249,7 @@ typedef void (*nds_set_screen_orientation)(uint32_t);
 typedef void (*nds_set_screen_scale_factor)(uint32_t);
 typedef void (*nds_quit)(void *);
 typedef void (*nds_screen_copy16)(uint16_t *, uint32_t);
-typedef void (*nds_spu_adpcm_decode_block)(spu_channel_struct *);
+typedef void (*nds_spu_adpcm_decode_block)(struct spu_channel_struct *);
 typedef void* (*nds_get_screen_ptr)(uint32_t);
 typedef void* (*nds_realloc)(void *, size_t);
 typedef void* (*nds_malloc)(size_t);
@@ -349,10 +277,6 @@ int set_fast_forward(uint8_t v);
 int unlock_area(const void *);
 int toggle_micphone(void);
 int add_prehook(void *, void *, uint8_t *);
-
-void render_polygon_writeback_1x(void);
-void render_scanline_palette_lookup_8bpp(void);
-void render_polygon_setup_perspective_steps(void);
 
 #ifdef __cplusplus
 }

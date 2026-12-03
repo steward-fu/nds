@@ -123,7 +123,6 @@
 #define NDS_KEY_MODE            0
 #define NDS_TOUCH_MODE          1
 
-#define NDS_INPUT_OFFSET        0x80000
 #define NDS_KEY_BIT_UP          (1 << 0)
 #define NDS_KEY_BIT_DOWN        (1 << 1)
 #define NDS_KEY_BIT_LEFT        (1 << 2)
@@ -209,7 +208,7 @@ typedef struct {
 void init_event(void);
 void quit_event(void);
 void pump_event(_THIS);
-void prehook_platform_get_input(uintptr_t);
+void prehook_platform_get_input(input_struct *input);
 
 #endif
 

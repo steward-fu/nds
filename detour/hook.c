@@ -13,22 +13,20 @@
 #include <string.h>
 #include <pthread.h>
 #include <sys/mman.h>
+#include <dlfcn.h>
 
 #if defined(UT)
 #include "unity_fixture.h"
 #endif
 
+#include "pfc.h"
 #include "hook.h"
 #include "common.h"
-
-#if defined(PFC)
-uint32_t pfc_render_polygon_setup_perspective_steps = 0;
-uint32_t pfc_render_scanline_palette_lookup_8bpp = 0;
-uint32_t pfc_render_polygon_writeback_1x = 0;
-#endif
+#include "drastic.h"
 
 nds_hook myhook = { 0 };
 extern nds_config myconfig;
+extern int __vfprintf_chk(FILE *, int, const char *, va_list);
 
 static int is_state_hooked = 0;
 static size_t page_size = 4096;
@@ -722,6 +720,9 @@ static int init_table(void)
     myhook.fun.render_polygon_writeback_1x = (void *)0x080c3530;
     myhook.fun.render_scanline_palette_lookup_8bpp = (void *)0x080bcab0;
     myhook.fun.render_polygon_setup_perspective_steps = (void *)0x080c1cd4;
+    myhook.fun.initialize_spu_noise_table = (void *)0x0808de54;
+    myhook.fun.initialize_rtc = (void *)0x080923b0;
+    myhook.fun.initialize_translation_cache = (void *)0x080b8914;
     myhook.fun.printf_chk = (void *)0x08004a04;
     myhook.fun.puts = (void *)0x0800405c;
     myhook.fun.select_quit = (void *)0x0809b134;
@@ -898,6 +899,12 @@ int init_hook(const char *home, size_t page, const char *path)
     );
 
     add_prehook(
+        (void *)myhook.fun.save_directory_config_file,
+        prehook_save_directory_config_file,
+        myhook.fun.org_save_directory_config_file
+    );
+
+    add_prehook(
         (void *)myhook.fun.render_polygon_writeback_1x,
         render_polygon_writeback_1x,
         NULL
@@ -916,9 +923,21 @@ int init_hook(const char *home, size_t page, const char *path)
     );
 
     add_prehook(
-        (void *)myhook.fun.save_directory_config_file,
-        prehook_save_directory_config_file,
-        myhook.fun.org_save_directory_config_file
+        (void *)myhook.fun.initialize_spu_noise_table,
+        initialize_spu_noise_table,
+        NULL
+    );
+
+    add_prehook(
+        (void *)myhook.fun.initialize_rtc,
+        initialize_rtc,
+        NULL
+    );
+
+    add_prehook(
+        (void *)myhook.fun.initialize_translation_cache,
+        initialize_translation_cache,
+        NULL
     );
 
     return 0;
@@ -942,11 +961,7 @@ int quit_hook(void)
     trace("call %s()\n", __func__);
 
 #if defined(PFC)
-    printf("+++ Profile Function Call +++\n");
-    printf("%08d = render_polygon_setup_perspective_steps\n", pfc_render_polygon_setup_perspective_steps);
-    printf("%08d = render_scanline_palette_lookup_8bpp\n", pfc_render_scanline_palette_lookup_8bpp);
-    printf("%08d = render_polygon_writeback_1x\n", pfc_render_polygon_writeback_1x);
-    printf("--- Profile Function Call ---\n");
+    print_pfc();
 #endif
 
     return 0;
@@ -958,4 +973,37 @@ TEST(detour, quit_hook)
     TEST_ASSERT_EQUAL_INT(0, quit_hook());
 }
 #endif
+
+int __printf_chk(int flag, const char *format, ...)
+{
+    static int init = 0;
+
+    int r = 0;
+    va_list ap = { 0 };
+    char buf[MAX_PATH] = { 0 };
+
+    if (init == 0) {
+        init = 1;
+        getcwd(buf, sizeof(buf));
+        load_config(buf);
+        init_hook(myconfig.home, sysconf(_SC_PAGESIZE), myconfig.state_path);
+    }
+
+    va_start(ap, format);
+    int ret = __vfprintf_chk(stdout, flag, format, ap);
+    va_end(ap);
+
+    return ret;
+}
+
+char *__strcpy_chk(char *dest, const char *src, size_t destlen)
+{
+    static char *(*real_strcpy_chk)(char *, const char *, size_t);
+
+    if (!real_strcpy_chk) {
+        real_strcpy_chk = dlsym(RTLD_NEXT, "__strcpy_chk");
+    }
+
+    return real_strcpy_chk(dest, src, destlen);
+}
 

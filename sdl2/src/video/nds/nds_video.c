@@ -5089,17 +5089,6 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         break;
     case LAYOUT_MODE_C1:
         myvideo.layout.mode[mode].screen[1].x = 0;
-        myvideo.layout.mode[mode].screen[1].y = 0;
-        myvideo.layout.mode[mode].screen[1].w = 960;
-        myvideo.layout.mode[mode].screen[1].h = 540;
-
-        myvideo.layout.mode[mode].screen[0].x = 0;
-        myvideo.layout.mode[mode].screen[0].y = 0;
-        myvideo.layout.mode[mode].screen[0].w = 0;
-        myvideo.layout.mode[mode].screen[0].h = 0;
-        break;
-    case LAYOUT_MODE_C2:
-        myvideo.layout.mode[mode].screen[1].x = 0;
         myvideo.layout.mode[mode].screen[1].y = 90;
         myvideo.layout.mode[mode].screen[1].w = 480;
         myvideo.layout.mode[mode].screen[1].h = 360;
@@ -5108,6 +5097,17 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         myvideo.layout.mode[mode].screen[0].y = 90;
         myvideo.layout.mode[mode].screen[0].w = 480;
         myvideo.layout.mode[mode].screen[0].h = 360;
+        break;
+    case LAYOUT_MODE_C2:
+        myvideo.layout.mode[mode].screen[1].x = (960 - 720) / 2;
+        myvideo.layout.mode[mode].screen[1].y = 0;
+        myvideo.layout.mode[mode].screen[1].w = 720;
+        myvideo.layout.mode[mode].screen[1].h = 540;
+
+        myvideo.layout.mode[mode].screen[0].x = 0;
+        myvideo.layout.mode[mode].screen[0].y = 0;
+        myvideo.layout.mode[mode].screen[0].w = 0;
+        myvideo.layout.mode[mode].screen[0].h = 0;
         break;
     default:
         myvideo.layout.mode[mode].screen[0].x =
@@ -5311,7 +5311,7 @@ static int init_device(void)
     }
     trace("home=\"%s\"\n", buf);
 
-    load_config(buf);
+    //load_config(buf);
 
     myvideo.cvt = SDL_CreateRGBSurface(
         SDL_SWSURFACE,
@@ -5352,7 +5352,7 @@ static int init_device(void)
 
     init_event();
     load_bg_image();
-    init_hook(myconfig.home, sysconf(_SC_PAGESIZE), myconfig.state_path);
+    //init_hook(myconfig.home, sysconf(_SC_PAGESIZE), myconfig.state_path);
 
     r = 0;
 

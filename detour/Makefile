@@ -5,9 +5,10 @@ LDFLAGS += $(MORE_LDFLAGS)
 LDFLAGS += -fpic
 LDFLAGS += -shared
 LDFLAGS += -L../common
+LDFLAGS += -ldl
 LDFLAGS += -lcommon
 LDFLAGS += -lpthread
-SOURCES  = hook.c
+SOURCES  = hook.c pfc.c
 
 ifneq ($(MOD),ut)
     SOURCES += hook.S
