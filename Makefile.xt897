@@ -2,6 +2,7 @@ export MOD=xt897
 
 CFLAGS  += -O3
 CFLAGS  += -DXT897
+CFLAGS  += -DPFC
 CFLAGS  += -Wl,--no-undefined
 
 CFLAGS  += -mfpu=neon

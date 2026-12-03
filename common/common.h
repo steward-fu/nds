@@ -66,8 +66,9 @@ enum layout_mode_t {
     LAYOUT_MODE_B3,      // 19
 
 #if defined(XT897)
-    LAYOUT_MODE_C0,      // (Custom Mode)
-    LAYOUT_MODE_C1,      //
+    LAYOUT_MODE_C0,
+    LAYOUT_MODE_C1,
+    LAYOUT_MODE_C2,
 #endif
 
     LAYOUT_MODE_MAX,
