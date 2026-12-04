@@ -4,6 +4,7 @@ MYDIR=`dirname "$0"`
 export HOME=$MYDIR
 export PATH=$MYDIR:$PATH
 export SDL_VIDEODRIVER=NDS
+export NDS_DEBUG_LEVEL=ERROR
 
 sudo gamemode
 #sv=`cat /proc/sys/vm/swappiness`

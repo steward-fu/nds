@@ -551,7 +551,7 @@ static int update_key_bit(uint32_t c, uint32_t v)
         set_key_bit(KEY_BIT_QUIT, v);
     }
 
-#if defined(MMF) || defined(XT897) || defined(UT)
+#if defined(MINI) || defined(XT897) || defined(UT)
     if (c == myevent.keypad.power) {
         trace("set KEY_BIT_QUIT\n");
         set_key_bit(KEY_BIT_QUIT, v);
@@ -598,7 +598,6 @@ static int get_input_key_code(int fd, struct input_event *e)
         }
     }
 
-    trace("ignore input event\n");
     return 0;
 }
 

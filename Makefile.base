@@ -45,7 +45,7 @@ cfg:
 	mkdir -p $(BIOS_DIR)
 
 ifneq ($(MOD),ut)
-	cp -a assets/$(MOD)/* drastic/ || true
+	cp -Lr assets/$(MOD)/* drastic/ || true
 endif
 
 ifeq ($(wildcard sdl2/Makefile),)
@@ -68,9 +68,13 @@ clean:
 	rm -rf $(BIOS_DIR)
 	rm -rf sdl2/Makefile
 	rm -rf sdl2/configure
+	rm -rf drastic/vol
 	rm -rf drastic/config
 	rm -rf drastic/backup
+	rm -rf drastic/icon.png
+	rm -rf drastic/cpuclock
 	rm -rf drastic/launch.sh
 	rm -rf drastic/savestates
+	rm -rf drastic/config.json
 	rm -rf drastic/hack/hack.cfg
 	rm -rf drastic/input_capture_crash.ir

@@ -974,6 +974,7 @@ TEST(detour, quit_hook)
 }
 #endif
 
+#if defined(XT897)
 int printf(const char *format, ...)
 {
     static int (*real_vprintf)(const char *, va_list);
@@ -1024,4 +1025,5 @@ char *__strcpy_chk(char *dest, const char *src, size_t destlen)
 
     return real_strcpy_chk(dest, src, destlen);
 }
+#endif
 

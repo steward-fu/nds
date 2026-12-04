@@ -65,11 +65,11 @@ static int draw_touch_pen(void *, int, int);
 static int draw_info(SDL_Surface *, const char *, int, int, uint32_t, uint32_t);
 static int set_disp_mode(_THIS, SDL_VideoDisplay *, SDL_DisplayMode *);
 
-#if defined(MMF) || defined(UT)
+#if defined(MINI) || defined(UT)
 static int load_mask_file(void);
 #endif
 
-#if !defined(MMF)
+#if !defined(MINI)
 static int load_shader_file(const char *);
 #endif
 
@@ -268,7 +268,7 @@ static int alloc_lcd_virtual_mem(void)
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j <2; j++) {
-#if defined(MMF)
+#if defined(MINI)
             if (MI_SYS_MMA_Alloc(NULL, size, &myvideo.lcd.phy_addr[i][j])) {
                 fatal("failed to allocate buffer for lcd.phy_addr[%d][%d] (size=%d)\n", i, j, size);
             }
@@ -318,7 +318,7 @@ static int free_lcd_virtual_mem(void)
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j <2; j++) {
-#if defined(MMF)
+#if defined(MINI)
             const int size = NDS_Wx2 * NDS_Hx2 * 4;
 
             if (myvideo.lcd.phy_addr[i][j]) {
@@ -1871,7 +1871,7 @@ static int process_screen(void)
     }
         
     if (myvideo.layout.redraw_bg) {
-#if defined(MMF)
+#if defined(MINI)
         if (myvideo.layout.mask.max_cnt && (myvideo.layout.mask.sel >= 0)) {
         }
         else {
@@ -1879,7 +1879,7 @@ static int process_screen(void)
 
         load_bg_image();
 
-#if defined(MMF)
+#if defined(MINI)
         }
 #endif
         myvideo.layout.redraw_bg -= 1;
@@ -1927,7 +1927,7 @@ static int process_screen(void)
             draw_touch_pen(pixels, srt.w, pitch);
         }
 
-#if !defined(MMF)
+#if !defined(MINI)
         if ((idx == 0) &&
             myconfig.layout.swin.border &&
             ((cur_mode_sel == LAYOUT_MODE_N0) ||
@@ -1970,7 +1970,7 @@ static int process_screen(void)
 #endif
 
         if (need_update) {
-#if !defined(MMF)
+#if !defined(MINI)
             int screen_w = SCREEN_W;
 #endif
 
@@ -1978,7 +1978,7 @@ static int process_screen(void)
             screen_w = WL_WIN_H;
 #endif
 
-#if defined(MMF)
+#if defined(MINI)
             MI_SYS_FlushInvCache(pixels, pitch * srt.h);
 #endif
 
@@ -2260,7 +2260,7 @@ static void prehook_update_screen(void)
 
         *((uint32_t *)myhook.var.sdl.screen[1].pixels) =
             (uint32_t)myvideo.lcd.virt_addr[myvideo.lcd.cur_sel][1];
-#if !defined(MMF)
+#if !defined(MINI)
         myvideo.menu.drastic.enable = 0;
 #endif
 #endif
@@ -2464,7 +2464,7 @@ TEST(sdl2_video, strip_newline_char)
 
 static void* video_handler(void *param)
 {
-#if !defined(MMF)
+#if !defined(MINI)
     int cur_shader = -1;
     char tmp[MAX_PATH] = { 0 };
 #endif
@@ -2546,7 +2546,7 @@ static void* video_handler(void *param)
     );
 #endif
 
-#if !defined(MMF)
+#if !defined(MINI)
     alloc_lcd_virtual_mem();
 #endif
 
@@ -2561,7 +2561,7 @@ static void* video_handler(void *param)
 #endif
 
     while (myvideo.thread.running) {
-#if !defined(MMF)
+#if !defined(MINI)
         if ((myvideo.menu.sdl2.enable) || (myvideo.menu.drastic.enable)) {
             if (cur_shader != -1) {
                 cur_shader = -1;
@@ -2653,7 +2653,7 @@ static void* video_handler(void *param)
     wl_display_disconnect(myvideo.wl.display);
 #endif
 
-#if !defined(MMF)
+#if !defined(MINI)
     free_lcd_virtual_mem();
 #endif
 
@@ -2700,7 +2700,7 @@ TEST(sdl2_video, free_lang_res)
 }
 #endif
 
-#if defined(MMF) || defined(UT)
+#if defined(MINI) || defined(UT)
 static int load_mask_file(void)
 {
     char tmp[MAX_PATH] = { 0 };
@@ -2751,7 +2751,7 @@ TEST(sdl2_video, load_mask_file)
 #endif
 #endif
 
-#if !defined(MMF)
+#if !defined(MINI)
 static int load_shader_file(const char *name)
 {
     int r = 0;
@@ -3009,7 +3009,7 @@ TEST(sdl2_video, enum_lang_file)
 }
 #endif
 
-#if defined(MMF) || defined(UT)
+#if defined(MINI) || defined(UT)
 static int get_mask_cnt(void)
 {
     char buf[MAX_PATH + 32] = { 0 };
@@ -3030,7 +3030,7 @@ TEST(sdl2_video, get_mask_cnt)
 #endif
 #endif
 
-#if !defined(MMF)
+#if !defined(MINI)
 static int get_shader_cnt(void)
 {
     char buf[MAX_PATH + 32] = { 0 };
@@ -3157,7 +3157,7 @@ TEST(sdl2_video, quit_lcd_sfos)
 #endif
 #endif
 
-#if defined(MMF) || defined(UT)
+#if defined(MINI) || defined(UT)
 #if defined(UT)
 static int init_lcd_gfx(void)
 #else
@@ -3420,7 +3420,7 @@ int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
 
     int cur_mode_sel = myconfig.layout.mode.sel;
 
-#if defined(MMF)
+#if defined(MINI)
     int copy_mem = 1;
     MI_U16 fence = 0;
     int rgb565 = (pitch / srt.w) == 2 ? 1 : 0;
@@ -3434,7 +3434,7 @@ int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
     const int margin_w = (max_w - scale_w) / 2.0;
 #endif
 
-    trace(
+    debug(
         "call %s(mode=%d, tex=%d, pixels=%p, pitch=%d, srt(%d,%d,%d,%d), drt(%d,%d,%d,%d))\n",
         __func__,
         cur_mode_sel,
@@ -3601,7 +3601,7 @@ int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
     }
 #endif
 
-#if defined(MMF)
+#if defined(MINI)
     myvideo.gfx.src.surf.phyAddr = NULL;
     if (pixels == myvideo.lcd.virt_addr[0][0]) {
         myvideo.gfx.src.surf.phyAddr = myvideo.lcd.phy_addr[0][0];
@@ -4238,7 +4238,7 @@ TEST(sdl2_video, flush_lcd)
 
 static int flip_lcd(void)
 {
-    trace("call %s()\n", __func__);
+    debug("call %s()\n", __func__);
 
 #if defined(XT897)
     eglSwapBuffers(myvideo.egl.display, myvideo.egl.surface);
@@ -4278,7 +4278,7 @@ static int flip_lcd(void)
     }
 #endif
 
-#if defined(MMF)
+#if defined(MINI)
     ioctl(myvideo.fb.fd, FBIOPAN_DISPLAY, &myvideo.fb.var_info);
     myvideo.fb.var_info.yoffset ^= SCREEN_H;
 #endif
@@ -4880,7 +4880,7 @@ static int load_bg_image(void)
 
 #endif
 
-#if defined(MMF)
+#if defined(MINI)
         flush_lcd(
             TEXTURE_BORDER,
             myvideo.layout.bg->pixels,
@@ -5311,7 +5311,7 @@ static int init_device(void)
     }
     trace("home=\"%s\"\n", buf);
 
-    //load_config(buf);
+    load_config(buf);
 
     myvideo.cvt = SDL_CreateRGBSurface(
         SDL_SWSURFACE,
@@ -5324,7 +5324,7 @@ static int init_device(void)
         0
     );
 
-#if !defined(MMF)
+#if !defined(MINI)
     myvideo.max_shader = get_shader_cnt();
 #endif
 
@@ -5341,7 +5341,7 @@ static int init_device(void)
     load_menu_res();
     load_touch_pen();
 
-#if defined(MMF)
+#if defined(MINI)
     myvideo.layout.mask.sel = -1;
     myvideo.layout.mask.max_cnt = get_mask_cnt();
 #endif
@@ -5352,7 +5352,10 @@ static int init_device(void)
 
     init_event();
     load_bg_image();
-    //init_hook(myconfig.home, sysconf(_SC_PAGESIZE), myconfig.state_path);
+
+#if !defined(XT897)
+    init_hook(myconfig.home, sysconf(_SC_PAGESIZE), myconfig.state_path);
+#endif
 
     r = 0;
 
@@ -5694,7 +5697,7 @@ typedef enum {
     MENU_LANG = 0,
     MENU_CPU,
 
-#if defined(MMF)
+#if defined(MINI)
     MENU_MASK,
 #endif
 
@@ -5723,7 +5726,7 @@ static const char *MENU_LIST_STR[] = {
     "LANGUAGE",
     "CPU CORE",
 
-#if defined(MMF)
+#if defined(MINI)
     "MASK",
 #endif
 
@@ -6257,7 +6260,7 @@ static int apply_sdl2_menu_setting(int cur_sel, int right_key, int is_lr)
 {
     trace("call %s(cur_sel=%d, right_key=%d)\n", __func__, cur_sel, right_key);
 
-#if !defined(MMF)
+#if !defined(MINI)
     if (myconfig.shader >= myvideo.max_shader) {
         myconfig.shader = 0;
     }
@@ -6357,7 +6360,7 @@ static int apply_sdl2_menu_setting(int cur_sel, int right_key, int is_lr)
             }
         }
         break;
-#if defined(MMF)
+#if defined(MINI)
     case MENU_MASK:
         if (right_key) {
             if (myvideo.layout.mask.max_cnt && (myvideo.layout.mask.sel < (myvideo.layout.mask.max_cnt - 1))) {
@@ -6496,7 +6499,7 @@ static int draw_sdl2_menu_setting(
         sprintf(buf, "%s", l10n(lang_file_name[myconfig.lang]));
         break;
 
-#if defined(MMF)
+#if defined(MINI)
     case MENU_MASK:
         if (get_path_by_idx(MASK_PATH, myvideo.layout.mask.sel, tmp, 0) >= 0) {
             sprintf(buf, "%s", upper_string(tmp));

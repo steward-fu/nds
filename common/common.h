@@ -11,16 +11,8 @@
 #define LAYOUT_BG_W     640
 #define LAYOUT_BG_H     480
 
-#define HACK_PATH        "hack"
-
-#if defined(XT897) || defined(UT)
+#define HACK_PATH       "hack"
 #define BG_PATH         HACK_PATH"/border/640x480"
-#endif
-
-#if defined(MMF)
-#define BG_PATH         HACK_PATH"/border/752x560"
-#endif
-
 #define PEN_PATH        HACK_PATH"/pen"
 #define LANG_PATH       HACK_PATH"/lang"
 #define MENU_PATH       HACK_PATH"/menu"

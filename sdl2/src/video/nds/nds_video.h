@@ -38,14 +38,14 @@
 #include "hook.h"
 #include "common.h"
 
-#if defined(MMF)
+#if defined(MINI)
 #include "mi_sys.h"
 #include "mi_gfx.h"
 #endif
 
 #define FONT_SIZE 24
 
-#if defined(MMF)
+#if defined(MINI)
 #define REDRAW_BG_CNT 120
 #else
 #define REDRAW_BG_CNT 1
@@ -71,9 +71,9 @@ typedef enum {
 #define MAX_CPU_CORE    2
 #endif
 
-#if defined(MMF)
-#define SCREEN_W        752
-#define SCREEN_H        560
+#if defined(MINI)
+#define SCREEN_W        640
+#define SCREEN_H        480
 #define INIT_CPU_CORE   2
 #define MAX_CPU_CORE    2
 #endif
@@ -103,7 +103,7 @@ typedef enum {
 #define HOTKEY_BIND_SELECT  1
 
 typedef enum {
-#if defined(MMF)
+#if defined(MINI)
     ROTATE_90 = E_MI_GFX_ROTATE_90,
     ROTATE_180 = E_MI_GFX_ROTATE_180,
     ROTATE_270 = E_MI_GFX_ROTATE_270,
@@ -115,7 +115,7 @@ typedef enum {
 } roatet_type_t;
 
 typedef enum {
-#if defined(MMF)
+#if defined(MINI)
     FMT_RGB565 = E_MI_GFX_FMT_RGB565,
     FMT_ARGB888 = E_MI_GFX_FMT_ARGB8888
 #else
@@ -222,7 +222,7 @@ typedef struct {
     } egl;
 #endif
 
-#if defined(MMF)
+#if defined(MINI)
     int sar_fd;
 #endif
 
@@ -234,12 +234,12 @@ typedef struct {
         int cur_sel;
         void *virt_addr[2][2];
 
-#if defined(MMF)
+#if defined(MINI)
         MI_PHY phy_addr[2][2];
 #endif
     } lcd;
 
-#if defined(MMF)
+#if defined(MINI)
     struct {
         void *virt_addr;
         MI_PHY phy_addr;
@@ -251,14 +251,14 @@ typedef struct {
         struct fb_var_screeninfo var_info;
         struct fb_fix_screeninfo fix_info;
 
-#if defined(MMF)
+#if defined(MINI)
         void *virt_addr;
         MI_PHY phy_addr;
 #endif
     } fb;
 
     struct {
-#if defined(MMF)
+#if defined(MINI)
         MI_GFX_Opt_t opt;
 
         struct {
@@ -307,7 +307,7 @@ typedef struct {
         int max_mode;
         layout_mode_t mode[MAX_LAYOUT_MODE];
 
-#if defined(MMF) || defined(UT)
+#if defined(MINI) || defined(UT)
         struct {
             int sel;
             int max_cnt;

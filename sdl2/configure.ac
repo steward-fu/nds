@@ -2428,12 +2428,12 @@ CheckNDSVideo()
         SUMMARY_video="${SUMMARY_video} nds_video"
     fi
 
-    if test x$MOD = xmmf; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DMMF"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../inc/mmf"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I/opt/mmf/arm-mmf-linux-gnueabihf/sysroot/usr/include/SDL2"
+    if test x$MOD = xmini; then
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -DMINI"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../inc/mini"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -I/opt/mini/arm-buildroot-linux-gnueabihf/sysroot/usr/include/SDL2"
 
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -L../lib/mmf"
+        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -L../lib/mini"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_ao"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_gfx"
         EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_sys"
@@ -3753,7 +3753,7 @@ case "$host" in
 
         case "$MOD" in
             *ut*)       CheckNDSVideo ;;
-            *mmf*)      CheckNDSVideo ;;
+            *mini*)     CheckNDSVideo ;;
             *xt897*)    CheckNDSVideo ;;
             *)          CheckVisibilityHidden ;;
         esac

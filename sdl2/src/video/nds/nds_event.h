@@ -8,7 +8,7 @@
 #include "nds_event.h"
 #include "hook.h"
 
-#if defined(MMF)
+#if defined(MINI)
 #define INPUT_DEV   "/dev/input/event0"
 #elif defined(XT897)
 #define INPUT_DEV   "/dev/input/event1"
@@ -16,22 +16,22 @@
 #define POWER_DEV   "/dev/input/event3"
 #endif
 
-#if defined(MMF)
+#if defined(MINI)
 #define DEV_KEY_CODE_UP         103
 #define DEV_KEY_CODE_DOWN       108
 #define DEV_KEY_CODE_LEFT       105
 #define DEV_KEY_CODE_RIGHT      106
-#define DEV_KEY_CODE_A          29
-#define DEV_KEY_CODE_B          56
-#define DEV_KEY_CODE_X          57
-#define DEV_KEY_CODE_Y          42
-#define DEV_KEY_CODE_L1         15
-#define DEV_KEY_CODE_R1         14
-#define DEV_KEY_CODE_L2         104
-#define DEV_KEY_CODE_R2         109
+#define DEV_KEY_CODE_A          57
+#define DEV_KEY_CODE_B          29
+#define DEV_KEY_CODE_X          42
+#define DEV_KEY_CODE_Y          56
+#define DEV_KEY_CODE_L1         18
+#define DEV_KEY_CODE_R1         20
+#define DEV_KEY_CODE_L2         15
+#define DEV_KEY_CODE_R2         14
 #define DEV_KEY_CODE_START      28
-#define DEV_KEY_CODE_SELECT     1
-#define DEV_KEY_CODE_MENU       102
+#define DEV_KEY_CODE_SELECT     97
+#define DEV_KEY_CODE_MENU       1
 #define DEV_KEY_CODE_POWER      116
 #define DEV_KEY_CODE_VOL_UP     115
 #define DEV_KEY_CODE_VOL_DOWN   114
