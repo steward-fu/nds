@@ -4,6 +4,7 @@ MYDIR=`dirname "$0"`
 export HOME=$MYDIR
 export SDL_VIDEODRIVER=NDS
 export NDS_DEBUG_LEVEL=ERROR
+export HACKLIB=$HOME/hack/lib/libdtr.so
 export LD_LIBRARY_PATH=$HOME/hack/lib:$LD_LIBRARY_PATH
 
 
@@ -23,7 +24,7 @@ kill -STOP `pidof keymon`
 cd $MYDIR
 ./vol&
 ./cpuclock 1500
-./drastic "$1" > debug.log 2>&1
+LD_PRELOAD=$HACKLIB ./drastic "$1" > debug.log 2>&1
 sync
 
 killall vol

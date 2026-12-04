@@ -85,9 +85,11 @@ enum layout_mode_t {
 #if defined(XT897)
 #define DEF_LAYOUT_MODE     LAYOUT_MODE_C0
 #define DEF_LAYOUT_ALT      LAYOUT_MODE_C1
-#else
-#define DEF_LAYOUT_MODE     LAYOUT_MODE_N1
-#define DEF_LAYOUT_ALT      LAYOUT_MODE_N3
+#endif
+
+#if defined(MINI)
+#define DEF_LAYOUT_MODE     LAYOUT_MODE_N10
+#define DEF_LAYOUT_ALT      LAYOUT_MODE_N1
 #endif
 
 #if defined(XT897)

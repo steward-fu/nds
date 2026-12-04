@@ -5311,8 +5311,7 @@ static int init_device(void)
     }
     trace("home=\"%s\"\n", buf);
 
-    load_config(buf);
-
+    //load_config(buf);
     myvideo.cvt = SDL_CreateRGBSurface(
         SDL_SWSURFACE,
         LAYOUT_BG_W,
@@ -5352,10 +5351,7 @@ static int init_device(void)
 
     init_event();
     load_bg_image();
-
-#if !defined(XT897)
-    init_hook(myconfig.home, sysconf(_SC_PAGESIZE), myconfig.state_path);
-#endif
+    //init_hook(myconfig.home, sysconf(_SC_PAGESIZE), myconfig.state_path);
 
     r = 0;
 
