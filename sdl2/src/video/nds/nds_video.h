@@ -177,6 +177,7 @@ typedef struct {
         char *trans[MAX_LANG_LINE];
     } lang;
 
+    int toggle_3d;
     int max_shader;
 
 #if defined(XT897) || defined(UT)

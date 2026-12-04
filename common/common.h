@@ -103,18 +103,16 @@ enum layout_mode_t {
 
 extern int nds_debug_level;
 
-#define LOG_FILE  "mynds.log"
-
 #define trace(...) do {                         \
     if (nds_debug_level >= TRACE_LEVEL) {       \
-        printf("[TRACE] ");                     \
+        printf("[TRACE] %s, ", __func__);       \
         printf(__VA_ARGS__);                    \
     }                                           \
 } while(0);
 
 #define debug(...) do {                         \
     if (nds_debug_level >= DEBUG_LEVEL) {       \
-        printf("[DEBUG] ");                     \
+        printf("[DEBUG] %s, ", __func__);       \
         printf(__VA_ARGS__);                    \
     }                                           \
 } while(0);
@@ -122,14 +120,14 @@ extern int nds_debug_level;
 #if defined(UT)
 #define error(...) do {                         \
     if (nds_debug_level >= DEBUG_LEVEL) {       \
-        printf("[DEBUG] ");                     \
+        printf("[ERROR] %s, ", __func__);       \
         printf(__VA_ARGS__);                    \
     }                                           \
 } while(0);
 #else
 #define error(...) do {                         \
     if (nds_debug_level >= ERROR_LEVEL) {       \
-        printf("[ERROR] ");                     \
+        printf("[ERROR] %s, ", __func__);       \
         printf(__VA_ARGS__);                    \
     }                                           \
 } while(0);
@@ -138,13 +136,13 @@ extern int nds_debug_level;
 #if defined(UT)
 #define fatal(...) do {                         \
     if (nds_debug_level >= DEBUG_LEVEL) {       \
-        printf("[DEBUG] ");                     \
+        printf("[FATAL] %s, ", __func__);       \
         printf(__VA_ARGS__);                    \
     }                                           \
 } while(0);
 #else
 #define fatal(...) do {                         \
-    printf("[FATAL] ");                         \
+    printf("[FATAL] %s, ", __func__);           \
     printf(__VA_ARGS__);                        \
     exit(-1);                                   \
 } while(0);
@@ -280,7 +278,6 @@ int update_config(const char *);
 int read_file(const char *, void *, int);
 int write_file(const char *, const void *, int);
 
-int write_log_to_file(const char *, const char *, ...);
 void render_scanline_tiled_4bpp(void);
 
 void* neon_memcpy(void *, const void *, size_t);

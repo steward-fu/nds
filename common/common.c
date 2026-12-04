@@ -132,55 +132,6 @@ TEST(common, write_file)
 }
 #endif
 
-int write_log(const char *msg, const char *fmt, ...)
-{
-    static int need_init = 1;
-
-    FILE *file = fopen(LOG_FILE, need_init ? "w" : "a+");
-
-    if (NULL == file) {
-        return -1;
-    }
-
-    if (!msg || !fmt) {
-        return -1;
-    }
-
-    va_list va = { 0 };
-    time_t rawtime = { 0 };
-    struct tm *timeinfo = { 0 };
-    
-    need_init = 0;
-    time(&rawtime);
-    timeinfo = localtime(&rawtime);
-    
-    fprintf(file, "[%04d/%02d/%02d-%02d:%02d:%02d]",
-        timeinfo->tm_year + 1900,
-        timeinfo->tm_mon + 1,
-        timeinfo->tm_mday,
-        timeinfo->tm_hour,
-        timeinfo->tm_min,
-        timeinfo->tm_sec
-    );
-
-    va_start(va, fmt);
-    fprintf(file, "%s", msg);
-    vfprintf(file, fmt, va);
-    va_end(va);
-    fclose(file);
-
-    return 0;
-}
-
-#if defined(UT)
-TEST(common, write_log)
-{
-    TEST_ASSERT_EQUAL_INT(-1, write_log(NULL, NULL));
-    TEST_ASSERT_EQUAL_INT(0, write_log("[TEST]", "123"));
-    unlink(LOG_FILE);
-}
-#endif
-
 int reset_config(void)
 {
     trace("call %s()\n", __func__);

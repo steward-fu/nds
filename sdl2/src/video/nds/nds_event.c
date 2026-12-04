@@ -550,6 +550,10 @@ static int update_key_bit(uint32_t c, uint32_t v)
         trace("set KEY_BIT_QUIT\n");
         set_key_bit(KEY_BIT_QUIT, v);
     }
+    if (c == myevent.keypad.t3d) {
+        trace("set KEY_BIT_3D\n");
+        set_key_bit(KEY_BIT_3D, v);
+    }
 
 #if defined(MINI) || defined(XT897) || defined(UT)
     if (c == myevent.keypad.power) {
@@ -985,6 +989,7 @@ void init_event(void)
     myevent.keypad.load = DEV_KEY_CODE_LOAD;
     myevent.keypad.fast = DEV_KEY_CODE_FAST;
     myevent.keypad.exit = DEV_KEY_CODE_EXIT;
+    myevent.keypad.t3d = DEV_KEY_CODE_3D;
 #endif
 
     myevent.thread.id = SDL_CreateThreadInternal(input_handler, "NDS Input Handler", 4096, NULL);
@@ -1107,6 +1112,11 @@ static int update_raw_input_statue(uint32_t kbit, int val)
     case KEY_BIT_LOAD:      b = NDS_KEY_BIT_LOAD;   break;
     case KEY_BIT_FAST:      b = NDS_KEY_BIT_FAST;   break;
     case KEY_BIT_HINGE:     b = NDS_KEY_BIT_HINGE;  break;
+    case KEY_BIT_3D:
+        if (val) {
+            myvideo.toggle_3d = 1;
+        }
+        return 0;
     default:                                        return 0;
     }
 

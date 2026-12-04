@@ -61,6 +61,8 @@
 #define DEV_KEY_CODE_LOAD       11
 #define DEV_KEY_CODE_FAST       -1
 #define DEV_KEY_CODE_EXIT       28
+
+#define DEV_KEY_CODE_3D         15
 #endif
 
 #if defined(UT)
@@ -114,11 +116,12 @@
 #define KEY_BIT_SWAP            19
 #define KEY_BIT_DRASTIC         20
 #define KEY_BIT_HINGE           21
-#define KEY_BIT_LAST            21
+#define KEY_BIT_3D              22
+#define KEY_BIT_LAST            22
 
-#define KEY_BIT_POWER           22
-#define KEY_BIT_VOLUP           23
-#define KEY_BIT_VOLDOWN         24
+#define KEY_BIT_POWER           23
+#define KEY_BIT_VOLUP           24
+#define KEY_BIT_VOLDOWN         25
 
 #define NDS_KEY_MODE            0
 #define NDS_TOUCH_MODE          1
@@ -184,6 +187,7 @@ typedef struct {
         uint32_t fast;
         uint32_t exit;
         uint32_t swap;
+        uint32_t t3d;
     } keypad;
 
     struct _mouse{

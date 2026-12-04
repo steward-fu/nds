@@ -3451,13 +3451,12 @@ int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
         drt.h
     );
 
-    if ((pixels == NULL) ||
-        (srt.w == 0) ||
-        (srt.h == 0) ||
-        (drt.w == 0) ||
-        (drt.h == 0))
-    {
-        error("invalid parameter\n");
+    if ((srt.w == 0) || (srt.h == 0) || (drt.w == 0) || (drt.h == 0)) {
+        return 0;
+    }
+
+    if (pixels == NULL) {
+        error("invalid input, pixels=%p\n", pixels);
         return -1;
     }
 
@@ -4238,7 +4237,23 @@ TEST(sdl2_video, flush_lcd)
 
 static int flip_lcd(void)
 {
+    static int skip_frame = 0;
+
     debug("call %s()\n", __func__);
+
+    if (myvideo.toggle_3d) {
+        skip_frame = 3;
+        myvideo.toggle_3d = 0;
+        *myhook.var.system.config.hires_3d ^= 1;
+        trace("toggle 3d render (cur=%d)\n", *myhook.var.system.config.hires_3d);
+        return 0;
+    }
+
+    if (skip_frame > 0) {
+        skip_frame -= 1;
+        trace("skip current frame\n");
+        return 0;
+    }
 
 #if defined(XT897)
     eglSwapBuffers(myvideo.egl.display, myvideo.egl.surface);
