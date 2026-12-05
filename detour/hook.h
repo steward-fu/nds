@@ -71,67 +71,6 @@ typedef struct {
 } savestate_thread_data_struct;
 
 typedef struct {
-    uintptr_t *base;
-    uint32_t *user_root_path;
-    uint32_t *gamecard_name;
-    uint32_t *savestate_num;
-    uint8_t *micphone_status;
-
-    struct {
-        uintptr_t *base;
-        uint32_t *frameskip_type;
-        uint32_t *frameskip_value;
-        uint32_t *safe_frameskip;
-        uint32_t *show_frame_counter;
-        uint32_t *screen_orientation;
-        uint32_t *screen_scaling;
-        uint32_t *screen_swap;
-        uint32_t *savestate_number;
-        uint32_t *fast_forward;
-        uint32_t *enable_sound;
-        uint32_t *clock_speed;
-        uint32_t *threaded_3d;
-        uint32_t *mirror_touch;
-        uint32_t *compress_savestates;
-        uint32_t *savestate_snapshot;
-        uint32_t *unzip_roms;
-        uint32_t *backup_in_savestates;
-        uint32_t *ignore_gamecard_limit;
-        uint32_t *frame_interval;
-        uint32_t *trim_roms;
-        uint32_t *fix_main_2d_screen;
-        uint32_t *disable_edge_marking;
-        uint32_t *hires_3d;
-        uint32_t *use_rtc_custom_time;
-        uint64_t *rtc_custom_time;
-        uint32_t *rtc_system_time;
-        uint32_t *slot2_device_type;
-        uint32_t *rumble_frames;
-        uint32_t *enable_cheats;
-        uint32_t *batch_threads_3d_count;
-        uint32_t *bypass_3d;
-        uint32_t *file_list_display_type;
-        uint32_t *rom_directory;
- 
-        struct {
-            wchar_t *username;
-            uint32_t *language;
-            uint32_t *favorite_color;
-            uint32_t *birthday_month;
-            uint32_t *birthday_day;
-        } firmware;
-
-        uint16_t *controls_a;
-        uint16_t *controls_b;
-    } config;
-
-    struct {
-        float *realtime_speed_percentage;
-        float *rendered_frames_percentage;
-    } video;
-} system_t;
-
-typedef struct {
     void *texture;
     void *pixels;
     uint32_t *x;
@@ -169,7 +108,6 @@ typedef struct {
 } nds_icon_struct;
 
 typedef struct {
-    system_t system;
     sdl_t sdl;
     adpcm_t adpcm;
     uint32_t *pcm_handler;

@@ -179,12 +179,12 @@ static int32_t prehook_load_state_index(
         sizeof(buf),
         "%s/%s_%d.dss",
         state_path,
-        (const char *)myhook.var.system.gamecard_name,
+        (const char *)myhook.system->gamecard_name,
         index
     );
 
     trace("state path=\"%s\", slot=\"%s\"\n", state_path, buf);
-    pfn((void *)myhook.var.system.base, buf, d0, d1, shot_only);
+    pfn((void *)myhook.system, buf, d0, d1, shot_only);
 }
 
 #if defined(UT)
@@ -231,12 +231,12 @@ static int32_t prehook_save_state_index(
         buf,
         sizeof(buf),
         "%s_%d.dss",
-        (const char *)myhook.var.system.gamecard_name,
+        (const char *)myhook.system->gamecard_name,
         index
     );
 
     trace("state path=\"%s\", slot=\"%s\"\n", state_path, buf);
-    pfn((void *)myhook.var.system.base, state_path, buf, d0, d1);
+    pfn((void *)myhook.system, state_path, buf, d0, d1);
 }
 
 #if defined(UT)
@@ -284,7 +284,7 @@ static void prehook_initialize_backup(
             filename_size,
             "%s/%s.dsv",
             state_path,
-            (const char *)myhook.var.system.gamecard_name
+            (const char *)myhook.system->gamecard_name
         );
 
         trace("new state path=\"%s\"\n", data_file_name);
@@ -449,7 +449,7 @@ int save_state(int slot)
             }
 
             r = 0;
-            pfn((void*)myhook.var.system.base, slot, d0, d1);
+            pfn((void*)myhook.system, slot, d0, d1);
         }
         else {
             nds_save_state pfn = (nds_save_state)myhook.fun.save_state;
@@ -464,11 +464,11 @@ int save_state(int slot)
                 buf,
                 sizeof(buf),
                 "%s_%d.dss",
-                (const char *)myhook.var.system.gamecard_name,
+                (const char *)myhook.system->gamecard_name,
                 slot
             );
 
-            pfn((void *)myhook.var.system.base, state_path, buf, d0, d1);
+            pfn((void *)myhook.system, state_path, buf, d0, d1);
         }
     } while(0);
 
@@ -513,7 +513,7 @@ int load_state(int slot)
             return -1;
         }
 
-        pfn((void *)myhook.var.system.base, slot, 0, 0, 0);
+        pfn((void *)myhook.system, slot, 0, 0, 0);
     }
     else {
         nds_load_state pfn = (nds_load_state)myhook.fun.load_state;
@@ -528,11 +528,11 @@ int load_state(int slot)
             sizeof(buf),
             "%s/%s_%d.dss",
             state_path,
-            (const char *)myhook.var.system.gamecard_name,
+            (const char *)myhook.system->gamecard_name,
             slot
         );
 
-        pfn((void *)myhook.var.system.base, buf, 0, 0, 0);
+        pfn((void *)myhook.system, buf, 0, 0, 0);
     }
 
     return 0;
@@ -558,7 +558,7 @@ int quit_drastic(void)
     }
 
 #if !defined(UT)
-    pfn((void *)myhook.var.system.base);
+    pfn((void *)myhook.system);
 #endif
 
     return 0;
@@ -651,19 +651,13 @@ static int init_table(void)
     trace("call %s()\n", __func__);
 
     myhook.system = (system_struct *)0x083f4000;
-    myhook.var.system.base = (uintptr_t *)0x083f4000;
-    myhook.var.system.gamecard_name = (uint32_t *)0x0847e8e8;
-    myhook.var.system.savestate_num = (uint32_t *)0x08479780;
-    myhook.var.system.config.base = (uintptr_t *)0x08479328;
-    myhook.var.system.config.hires_3d = (uint32_t *)0x084797c4;
-    myhook.var.system.config.controls_a = (uint16_t *)0x084797dc;
-    myhook.var.system.config.controls_b = (uint16_t *)0x0847982c;
-    myhook.var.system.config.rom_directory = (uint32_t *)0x08479364;
-    myhook.var.system.config.file_list_display_type = (uint32_t *)0x08479764;
-    myhook.var.system.video.realtime_speed_percentage = (float *)0x0aedec08;
-    myhook.var.system.video.rendered_frames_percentage = (float *)0x0aedec0c;
-    myhook.var.system.micphone_status = (uint8_t *)0xaedee69;
-    myhook.var.system.user_root_path = (uint32_t *)0x0847e0e8;
+    //myhook.var.system.base = (uintptr_t *)0x083f4000;
+    //myhook.var.system.config.base = (uintptr_t *)0x08479328;
+    //myhook.var.system.config.hires_3d = (uint32_t *)0x084797c4;
+    //myhook.var.system.config.controls_a = (uint16_t *)0x084797dc;
+    //myhook.var.system.config.controls_b = (uint16_t *)0x0847982c;
+    //myhook.var.system.config.rom_directory = (uint32_t *)0x08479364;
+    //myhook.var.system.config.file_list_display_type = (uint32_t *)0x08479764;
 
     myhook.var.sdl.swap_screens = (uint32_t *)0x0aee9598;
     myhook.var.sdl.bytes_per_pixel = (uint32_t *)0x0aee957c;
@@ -771,7 +765,7 @@ int32_t prehook_save_directory_config_file(void* system, char* file_name)
         printf("save state complete\n");
     }
 
-    snprintf(buf, sizeof(buf), "%s/config/%s", (const char *)myhook.var.system.user_root_path, file_name);
+    snprintf(buf, sizeof(buf), "%s/config/%s", (const char *)myhook.system->user_root_path, file_name);
     printf("Saving directory config to file named %s\n", buf);
 
     ptr = (uint32_t *)malloc(0x414);
@@ -791,8 +785,8 @@ int32_t prehook_save_directory_config_file(void* system, char* file_name)
     ptr[1] = 0x00000002;
     ptr[2] = 0x0b0600f0;
     ptr[3] = 0x08162008;
-    memcpy(&ptr[4], (void *)myhook.var.system.config.rom_directory, 0x400);
-    ptr[0x104] = *myhook.var.system.config.file_list_display_type;
+    memcpy(&ptr[4], (void *)myhook.system->config.rom_directory, 0x400);
+    ptr[0x104] = myhook.system->config.file_list_display_type;
     fwrite(ptr, 0x414, 1, f);
     fclose(f);
 
@@ -817,7 +811,7 @@ int toggle_micphone(void)
         int16_t *p = (uint16_t *)myhook.system->spu.audio.capture_buffer;
 
         *myhook.var.capture_handle = 1;
-        *myhook.var.system.micphone_status = 2;
+        myhook.system->microphone_status = 2;
 
         need_clean = 1;
         for (cc = 0; cc < buf_size; cc++) {

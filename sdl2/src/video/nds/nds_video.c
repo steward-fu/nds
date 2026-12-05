@@ -758,12 +758,12 @@ static int draw_drastic_menu_main(void)
 
         if (top && bottom) {
             SDL_Surface *t = NULL;
-            uint32_t slot = *((uint32_t *)myhook.var.system.savestate_num);
+            uint32_t slot = myhook.system->config.savestate_number;
             nds_load_state_index pfn = (nds_load_state_index)myhook.fun.load_state_index;
 
             memset(top, 0, len);
             memset(bottom, 0, len);
-            pfn((void*)myhook.var.system.base, slot, top, bottom, 1);
+            pfn((void*)myhook.system, slot, top, bottom, 1);
             t = SDL_CreateRGBSurfaceFrom(top, NDS_W, NDS_H, 16, NDS_W * 2, 0, 0, 0, 0);
             if (t) {
                 rt.x = SCREEN_W - (NDS_W + 10);
