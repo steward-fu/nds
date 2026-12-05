@@ -650,6 +650,7 @@ static int init_table(void)
 {
     trace("call %s()\n", __func__);
 
+    myhook.system = (system_struct *)0x083f4000;
     myhook.var.system.base = (uintptr_t *)0x083f4000;
     myhook.var.system.gamecard_name = (uint32_t *)0x0847e8e8;
     myhook.var.system.savestate_num = (uint32_t *)0x08479780;
@@ -662,7 +663,6 @@ static int init_table(void)
     myhook.var.system.video.realtime_speed_percentage = (float *)0x0aedec08;
     myhook.var.system.video.rendered_frames_percentage = (float *)0x0aedec0c;
     myhook.var.system.micphone_status = (uint8_t *)0xaedee69;
-    myhook.var.system.spu.audio = (audio_struct *)0x995a000;
     myhook.var.system.user_root_path = (uint32_t *)0x0847e0e8;
 
     myhook.var.sdl.swap_screens = (uint32_t *)0x0aee9598;
@@ -814,7 +814,7 @@ int toggle_micphone(void)
     myhook.use_mic ^= 1;
     if (myhook.use_mic) {
         int cc = 0;
-        int16_t *p = (uint16_t *)myhook.var.system.spu.audio->capture_buffer;
+        int16_t *p = (uint16_t *)myhook.system->spu.audio.capture_buffer;
 
         *myhook.var.capture_handle = 1;
         *myhook.var.system.micphone_status = 2;
@@ -827,7 +827,7 @@ int toggle_micphone(void)
     else if (need_clean) {
         need_clean = 0;
         memset(
-            myhook.var.system.spu.audio->capture_buffer,
+            myhook.system->spu.audio.capture_buffer,
             0,
             sizeof(int16_t) * buf_size
         );

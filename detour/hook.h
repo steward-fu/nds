@@ -129,10 +129,6 @@ typedef struct {
         float *realtime_speed_percentage;
         float *rendered_frames_percentage;
     } video;
-
-    struct {
-        struct audio_struct *audio;
-    } spu;
 } system_t;
 
 typedef struct {
@@ -235,6 +231,7 @@ typedef struct {
 typedef struct {
     fun_t fun;
     var_t var;
+    system_struct *system;
 
     int use_mic;
     int use_hinge;

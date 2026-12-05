@@ -4242,10 +4242,10 @@ static int flip_lcd(void)
     debug("call %s()\n", __func__);
 
     if (myvideo.toggle_3d) {
-        skip_frame = 3;
+        skip_frame = 10;
         myvideo.toggle_3d = 0;
-        *myhook.var.system.config.hires_3d ^= 1;
-        trace("toggle 3d render (cur=%d)\n", *myhook.var.system.config.hires_3d);
+        myhook.system->config.hires_3d ^= 1;
+        trace("toggle 3d render (cur=%d)\n", myhook.system->config.hires_3d);
         return 0;
     }
 
