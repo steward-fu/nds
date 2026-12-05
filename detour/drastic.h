@@ -18,6 +18,48 @@
 #include <sys/mman.h>
 #include <dlfcn.h>
 
+enum _CONTROL_INDEX {
+    CONTROL_INDEX_UP = 0,
+    CONTROL_INDEX_DOWN,
+    CONTROL_INDEX_LEFT,
+    CONTROL_INDEX_RIGHT,
+    CONTROL_INDEX_A,
+    CONTROL_INDEX_B,
+    CONTROL_INDEX_X,
+    CONTROL_INDEX_Y,
+    CONTROL_INDEX_L,
+    CONTROL_INDEX_R,
+    CONTROL_INDEX_START,
+    CONTROL_INDEX_SELECT,
+    CONTROL_INDEX_HINGE,
+    CONTROL_INDEX_TOUCH_CURSOR_UP,
+    CONTROL_INDEX_TOUCH_CURSOR_DOWN,
+    CONTROL_INDEX_TOUCH_CURSOR_LEFT,
+    CONTROL_INDEX_TOUCH_CURSOR_RIGHT,
+    CONTROL_INDEX_TOUCH_CURSOR_PRESS,
+    CONTROL_INDEX_MENU,
+    CONTROL_INDEX_SAVE_STATE,
+    CONTROL_INDEX_LOAD_STATE,
+    CONTROL_INDEX_FAST_FORWARD,
+    CONTROL_INDEX_SWAP_SCREENS,
+    CONTROL_INDEX_SWAP_ORIENTATION_A,
+    CONTROL_INDEX_SWAP_ORIENTATION_B,
+    CONTROL_INDEX_LOAD_GAME,
+    CONTROL_INDEX_QUIT,
+    CONTROL_INDEX_FAKE_MICROPHONE,
+    CONTROL_INDEX_UI_UP,
+    CONTROL_INDEX_UI_DOWN,
+    CONTROL_INDEX_UI_LEFT,
+    CONTROL_INDEX_UI_RIGHT,
+    CONTROL_INDEX_UI_SELECT,
+    CONTROL_INDEX_UI_BACK,
+    CONTROL_INDEX_UI_EXIT,
+    CONTROL_INDEX_UI_PAGE_UP,
+    CONTROL_INDEX_UI_PAGE_DOWN,
+    CONTROL_INDEX_UI_SWITCH,
+    CONTROL_INDEX_MAX
+};
+
 typedef unsigned char   undefined;
 typedef unsigned char    byte;
 typedef unsigned int    dword;
@@ -6684,6 +6726,44 @@ struct nds_file_struct {
     enum nds_file_type type;
     u8 mapped_memory;
 };
+
+struct SDL_DS_screen_struct {
+    struct SDL_Texture *texture;
+    void *pixels;
+    u32 x;
+    u32 y;
+    u32 width;
+    u32 height;
+    u8 show;
+    u8 hires_mode;
+};
+
+typedef struct SDL_screen_struct {
+    struct SDL_DS_screen_struct DS_screens[2];
+    struct SDL_Window *window;
+    struct SDL_Renderer *renderer;
+    struct SDL_Texture *menu_texture;
+    u16 *menu_pixels;
+    u32 pixel_format;
+    u32 color_depth;
+    u32 bytes_per_pixel;
+    u32 scale_factor;
+    u32 orientation;
+    u32 logical_width;
+    u32 logical_height;
+    s32 update_scale_factor;
+    s32 update_orientation;
+    u32 swap_screens;
+    u32 rotate_screens;
+    u32 needs_reinitializing;
+    u32 menu_mode;
+} SDL_screen_struct;
+
+typedef struct {
+    uint8_t pixels[512];
+    uint16_t palette[16];
+    uint16_t title_en_utf16[128];
+} nds_icon_struct;
 
 #endif
 

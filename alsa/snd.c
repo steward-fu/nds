@@ -196,8 +196,8 @@ static void prehook_adpcm_decode_block(spu_channel_struct *channel)
 
     trace("call %s(channel=%p)\n", __func__, channel);
 
-    adpcm_step_table = (int16_t *)myhook.var.adpcm.step_table;
-    adpcm_index_step_table = (int8_t *)myhook.var.adpcm.index_step_table;
+    adpcm_step_table = (int16_t *)myhook.adpcm_step_table;
+    adpcm_index_step_table = (int8_t *)myhook.adpcm_index_step_table;
     do {
         if (!channel) {
             error("invalid input\n");

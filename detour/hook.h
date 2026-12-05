@@ -10,115 +10,6 @@
 #define CODE_FAST_FORWARD   0x08006ad0
 #define ALIGN_ADDR(addr)    ((void*)((size_t)(addr) & ~(page_size - 1)))
 
-enum _CONTROL_INDEX {
-    CONTROL_INDEX_UP = 0,
-    CONTROL_INDEX_DOWN,
-    CONTROL_INDEX_LEFT,
-    CONTROL_INDEX_RIGHT,
-    CONTROL_INDEX_A,
-    CONTROL_INDEX_B,
-    CONTROL_INDEX_X,
-    CONTROL_INDEX_Y,
-    CONTROL_INDEX_L,
-    CONTROL_INDEX_R,
-    CONTROL_INDEX_START,
-    CONTROL_INDEX_SELECT,
-    CONTROL_INDEX_HINGE,
-    CONTROL_INDEX_TOUCH_CURSOR_UP,
-    CONTROL_INDEX_TOUCH_CURSOR_DOWN,
-    CONTROL_INDEX_TOUCH_CURSOR_LEFT,
-    CONTROL_INDEX_TOUCH_CURSOR_RIGHT,
-    CONTROL_INDEX_TOUCH_CURSOR_PRESS,
-    CONTROL_INDEX_MENU,
-    CONTROL_INDEX_SAVE_STATE,
-    CONTROL_INDEX_LOAD_STATE,
-    CONTROL_INDEX_FAST_FORWARD,
-    CONTROL_INDEX_SWAP_SCREENS,
-    CONTROL_INDEX_SWAP_ORIENTATION_A,
-    CONTROL_INDEX_SWAP_ORIENTATION_B,
-    CONTROL_INDEX_LOAD_GAME,
-    CONTROL_INDEX_QUIT,
-    CONTROL_INDEX_FAKE_MICROPHONE,
-    CONTROL_INDEX_UI_UP,
-    CONTROL_INDEX_UI_DOWN,
-    CONTROL_INDEX_UI_LEFT,
-    CONTROL_INDEX_UI_RIGHT,
-    CONTROL_INDEX_UI_SELECT,
-    CONTROL_INDEX_UI_BACK,
-    CONTROL_INDEX_UI_EXIT,
-    CONTROL_INDEX_UI_PAGE_UP,
-    CONTROL_INDEX_UI_PAGE_DOWN,
-    CONTROL_INDEX_UI_SWITCH,
-    CONTROL_INDEX_MAX
-};
-
-typedef struct {
-    FILE *_file;
-    uint8_t *memory_file;
-    uint32_t memory_file_size;
-    uint8_t *buffer;
-    uint8_t *buffer_ptr;
-} mem_file_struct;
-
-typedef struct {
-    char directory[1024];
-    char file_name[1024];
-    pthread_t thread;
-    mem_file_struct file;
-    uint8_t *buffer;
-    uint32_t extensions;
-    uint32_t busy;
-} savestate_thread_data_struct;
-
-typedef struct {
-    void *texture;
-    void *pixels;
-    uint32_t *x;
-    uint32_t *y;
-    uint32_t *w;
-    uint32_t *h;
-    uint8_t *show;
-    uint8_t *hires_mode;
-} screen_t;
-
-typedef struct {
-    uintptr_t *window;
-    uintptr_t *renderer;
-    uint32_t *pixel_format;
-    uint32_t *color_depth;
-    uint32_t *bytes_per_pixel;
-    uint32_t *scale_factor;
-    uint32_t *update_orientation;
-    uint32_t *logical_width;
-    uint32_t *logical_height;
-    uint32_t *swap_screens;
-    uint32_t *needs_reinitializing;
-    screen_t screen[2];
-} sdl_t;
-
-typedef struct {
-    uint32_t *step_table;
-    uint32_t *index_step_table;
-} adpcm_t;
-
-typedef struct {
-    uint8_t pixels[512];
-    uint16_t palette[16];
-    uint16_t title_en_utf16[128];
-} nds_icon_struct;
-
-typedef struct {
-    sdl_t sdl;
-    adpcm_t adpcm;
-    uint32_t *pcm_handler;
-    uint32_t *fast_forward;
-    uint32_t *desmume_footer_str;
-    uint32_t *pcm_handle;
-    uint32_t *capture_handle;
-    uint8_t *mic_en;
-    savestate_thread_data_struct *savestate_thread;
-} var_t;
-
 #define RESTORE_BUF_SIZE 16
 
 typedef struct {
@@ -168,11 +59,19 @@ typedef struct {
 
 typedef struct {
     fun_t fun;
-    var_t var;
+
     system_struct *system;
+    SDL_screen_struct *sdl;
 
     int use_mic;
     int use_hinge;
+    uint8_t *mic_en;
+    uint32_t *pcm_handle;
+    uint32_t *fast_forward;
+    uint32_t *capture_handle;
+    uint32_t *adpcm_step_table;
+    uint32_t *desmume_footer_str;
+    uint32_t *adpcm_index_step_table;
 } nds_hook;
 
 typedef void (*nds_free)(void *);

@@ -1893,13 +1893,13 @@ static int process_screen(void)
         SDL_Rect srt = { 0, 0, NDS_W, NDS_H };
         SDL_Rect drt = { 0, idx * 120, 160, 120 };
 
-        if (*myhook.var.sdl.screen[idx].hires_mode) {
+        if (myhook.sdl->DS_screens[idx].hires_mode) {
             srt.w = NDS_Wx2;
             srt.h = NDS_Hx2;
         }
 
-        show_pen = *myhook.var.sdl.swap_screens == idx ? 0 : 1;
-        pitch = *myhook.var.sdl.bytes_per_pixel * srt.w;
+        show_pen = myhook.sdl->swap_screens == idx ? 0 : 1;
+        pitch = myhook.sdl->bytes_per_pixel * srt.w;
         pixels = myvideo.lcd.virt_addr[myvideo.lcd.cur_sel ^ 1][idx];
         drt.x = myvideo.layout.mode[cur_mode_sel].screen[idx].x;
         drt.y = myvideo.layout.mode[cur_mode_sel].screen[idx].y;
@@ -2038,7 +2038,7 @@ static int process_screen(void)
         );
     }
 
-    if (*myhook.var.sdl.needs_reinitializing) {
+    if (myhook.sdl->needs_reinitializing) {
         nds_set_screen_menu_off _func =
             (nds_set_screen_menu_off)myhook.fun.set_screen_menu_off;
         _func();
@@ -2107,7 +2107,7 @@ TEST(sdl2_video, prehook_select_quit)
 static void* prehook_malloc(size_t size)
 {
     void *r = NULL;
-    uint32_t bpp = *myhook.var.sdl.bytes_per_pixel;
+    uint32_t bpp = myhook.sdl->bytes_per_pixel;
 
     trace("call %s(size=%d)\n", __func__, (int)size);
 
@@ -2181,7 +2181,7 @@ TEST(sdl2_video, prehook_free)
 static void* prehook_realloc(void *ptr, size_t size)
 {
     void *r = NULL;
-    uint32_t bpp = *myhook.var.sdl.bytes_per_pixel;
+    uint32_t bpp = myhook.sdl->bytes_per_pixel;
 
     trace("call %s(ptr=%p, size=%d)\n", __func__, ptr, (int)size);
 
@@ -2255,11 +2255,8 @@ static void prehook_update_screen(void)
         myvideo.lcd.cur_sel ^= 1;
 
 #if !defined(UT)
-        *((uint32_t *)myhook.var.sdl.screen[0].pixels) =
-            (uint32_t)myvideo.lcd.virt_addr[myvideo.lcd.cur_sel][0];
-
-        *((uint32_t *)myhook.var.sdl.screen[1].pixels) =
-            (uint32_t)myvideo.lcd.virt_addr[myvideo.lcd.cur_sel][1];
+        myhook.sdl->DS_screens[0].pixels = myvideo.lcd.virt_addr[myvideo.lcd.cur_sel][0];
+        myhook.sdl->DS_screens[1].pixels = myvideo.lcd.virt_addr[myvideo.lcd.cur_sel][1];
 #if !defined(MINI)
         myvideo.menu.drastic.enable = 0;
 #endif
@@ -5536,7 +5533,7 @@ static int quit_device(void)
     quit_lcd();
 #endif
 
-    myconfig.swap_screen = *myhook.var.sdl.swap_screens;
+    myconfig.swap_screen = myhook.sdl->swap_screens;
     update_config(myconfig.home);
     sr = system("sync");
     debug("return value from system()=%d\n", sr);
@@ -6776,7 +6773,7 @@ static int process_sdl2_setting(int key)
             break;
         case MENU_LAYOUT_ALT:
 #if !defined(UT)
-            if (myhook.var.sdl.screen[0].hires_mode && (*myhook.var.sdl.screen[0].hires_mode == 0)) {
+            if (myhook.sdl->DS_screens[0].hires_mode == 0) {
                 col1 = (cur_sel == cc) ? MENU_COLOR_SEL : MENU_COLOR_UNSEL;
             }
             else {

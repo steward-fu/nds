@@ -362,7 +362,7 @@ static void prehook_initialize_backup(
                     pvVar4 = memmem(
                         data + uVar3,
                         uVar2 - uVar3,
-                        (const void *)myhook.var.desmume_footer_str,
+                        (const void *)myhook.desmume_footer_str,
                         0x52
                     );
 
@@ -651,44 +651,14 @@ static int init_table(void)
     trace("call %s()\n", __func__);
 
     myhook.system = (system_struct *)0x083f4000;
-    //myhook.var.system.base = (uintptr_t *)0x083f4000;
-    //myhook.var.system.config.base = (uintptr_t *)0x08479328;
-    //myhook.var.system.config.hires_3d = (uint32_t *)0x084797c4;
-    //myhook.var.system.config.controls_a = (uint16_t *)0x084797dc;
-    //myhook.var.system.config.controls_b = (uint16_t *)0x0847982c;
-    //myhook.var.system.config.rom_directory = (uint32_t *)0x08479364;
-    //myhook.var.system.config.file_list_display_type = (uint32_t *)0x08479764;
-
-    myhook.var.sdl.swap_screens = (uint32_t *)0x0aee9598;
-    myhook.var.sdl.bytes_per_pixel = (uint32_t *)0x0aee957c;
-    myhook.var.sdl.needs_reinitializing = (uint32_t *)0x0aee95a0;
-    myhook.var.sdl.window = (uintptr_t *)0x0aee9564;
-    myhook.var.sdl.renderer = (uintptr_t *)0x0aee9568;
-    myhook.var.sdl.screen[0].texture = (uintptr_t *)0x0aee952c;
-    myhook.var.sdl.screen[0].pixels = (uintptr_t *)0x0aee9530;
-    myhook.var.sdl.screen[0].x = (uint32_t *)0x0aee9534;
-    myhook.var.sdl.screen[0].y = (uint32_t *)0x0aee9538;
-    myhook.var.sdl.screen[0].w = (uint32_t *)0x0aee953c;
-    myhook.var.sdl.screen[0].h = (uint32_t *)0x0aee9540;
-    myhook.var.sdl.screen[0].show = (uint8_t *)0x0aee9544;
-    myhook.var.sdl.screen[0].hires_mode = (uint8_t *)0x0aee9545;
-    myhook.var.sdl.screen[1].texture = (uintptr_t *)0x0aee9548;
-    myhook.var.sdl.screen[1].pixels = (uintptr_t *)0x0aee954c;
-    myhook.var.sdl.screen[1].x = (uint32_t *)0x0aee9550;
-    myhook.var.sdl.screen[1].y = (uint32_t *)0x0aee9554;
-    myhook.var.sdl.screen[1].w = (uint32_t *)0x0aee9558;
-    myhook.var.sdl.screen[1].h = (uint32_t *)0x0aee955c;
-    myhook.var.sdl.screen[1].show = (uint8_t *)0x0aee9560;
-    myhook.var.sdl.screen[1].hires_mode = (uint8_t *)0x0aee9561;
-    myhook.var.adpcm.step_table = (uint32_t *)0x0815a600;
-    myhook.var.adpcm.index_step_table = (uint32_t *)0x0815a6b8;
-    myhook.var.desmume_footer_str = (uint32_t *)0x0815a740;
-    myhook.var.pcm_handler = (uint32_t *)0x083e532c;
-    myhook.var.fast_forward = (uint32_t *)0x08006ad0;
-    myhook.var.pcm_handle = (uint32_t *)0x83e532c;
-    myhook.var.capture_handle = (uint32_t *)0x83e5330;
-    myhook.var.mic_en = (uint8_t *)0x83e5310;
-    myhook.var.savestate_thread = (savestate_thread_data_struct *)0x083e4ad0;
+    myhook.sdl = (SDL_screen_struct *)0x0aee952c;
+    myhook.pcm_handle = (uint32_t *)0x083e532c;
+    myhook.fast_forward = (uint32_t *)0x08006ad0;
+    myhook.capture_handle = (uint32_t *)0x83e5330;
+    myhook.mic_en = (uint8_t *)0x83e5310;
+    myhook.adpcm_step_table = (uint32_t *)0x0815a600;
+    myhook.desmume_footer_str = (uint32_t *)0x0815a740;
+    myhook.adpcm_index_step_table = (uint32_t *)0x0815a6b8;
 
     myhook.fun.menu = (void *)0x080a0a18;
     myhook.fun.free = (void *)0x08003e58;
@@ -810,7 +780,7 @@ int toggle_micphone(void)
         int cc = 0;
         int16_t *p = (uint16_t *)myhook.system->spu.audio.capture_buffer;
 
-        *myhook.var.capture_handle = 1;
+        *myhook.capture_handle = 1;
         myhook.system->microphone_status = 2;
 
         need_clean = 1;

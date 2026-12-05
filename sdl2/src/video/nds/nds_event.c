@@ -707,7 +707,7 @@ static int send_touch_axis(void)
     x = (myevent.touch.x * 160) / myevent.touch.max_x;
     y = (myevent.touch.y * 120) / myevent.touch.max_y;
 
-    SDL_SendMouseMotion(myvideo.win, 0, 0, x + 80, y + (*myhook.var.sdl.swap_screens ? 120 : 0));
+    SDL_SendMouseMotion(myvideo.win, 0, 0, x + 80, y + myhook.sdl->swap_screens ? 120 : 0);
 #endif
 
     return 0;
@@ -786,7 +786,7 @@ int handle_touch_event(int fd)
                 case LAYOUT_MODE_N2:
                 case LAYOUT_MODE_N3:
                 case LAYOUT_MODE_N4:
-                    if (*myhook.var.sdl.swap_screens != 0) {
+                    if (myhook.sdl->swap_screens != 0) {
                         break;
                     }
 
@@ -795,7 +795,7 @@ int handle_touch_event(int fd)
                     break;
                 default:
                     update = 1;
-                    lcd = !(*myhook.var.sdl.swap_screens);
+                    lcd = !myhook.sdl->swap_screens;
                     break;
                 }
 
