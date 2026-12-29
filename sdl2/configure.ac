@@ -2428,19 +2428,6 @@ CheckNDSVideo()
         SUMMARY_video="${SUMMARY_video} nds_video"
     fi
 
-    if test x$MOD = xmini; then
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -DMINI"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I../inc/mini"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -I/opt/mini/arm-buildroot-linux-gnueabihf/sysroot/usr/include/SDL2"
-
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -L../lib/mini"
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_ao"
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_gfx"
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_sys"
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lshmvar"
-        EXTRA_LDFLAGS="$EXTRA_LDFLAGS -lmi_common"
-    fi
-
     if test x$MOD = xxt897; then
         EXTRA_CFLAGS="$EXTRA_CFLAGS -DXT897"
 
@@ -2460,11 +2447,11 @@ CheckNDSVideo()
         SOURCES="$SOURCES $srcdir/src/joystick/nds/*.c"
         have_joystick=yes
     else
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -O3"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -ffast-math"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -mfpu=neon"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -march=armv7-a"
-        EXTRA_CFLAGS="$EXTRA_CFLAGS -mtune=cortex-a7"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -O2"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -marm"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -mfpu=neon-vfpv4"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -mcpu=cortex-a9"
+        EXTRA_CFLAGS="$EXTRA_CFLAGS -mtune=cortex-a15"
     fi
 }
 
@@ -3753,7 +3740,6 @@ case "$host" in
 
         case "$MOD" in
             *ut*)       CheckNDSVideo ;;
-            *mini*)     CheckNDSVideo ;;
             *xt897*)    CheckNDSVideo ;;
             *)          CheckVisibilityHidden ;;
         esac

@@ -61,6 +61,7 @@ enum layout_mode_t {
     LAYOUT_MODE_C0,
     LAYOUT_MODE_C1,
     LAYOUT_MODE_C2,
+    LAYOUT_MODE_C3,
 #endif
 
     LAYOUT_MODE_MAX,

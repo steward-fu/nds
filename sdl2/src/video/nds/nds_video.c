@@ -129,7 +129,9 @@ static SDL_Rect def_layout_pos[][2] = {
     {{ 0, 0, 0, 0 }, { 0, 0, 0, 0 }},
     // LAYOUT_MODE_C1
     {{ 0, 0, 0, 0 }, { 0, 0, 0, 0 }},
-    // LAYOUT_MODE_C1
+    // LAYOUT_MODE_C2
+    {{ 0, 0, 0, 0 }, { 0, 0, 0, 0 }},
+    // LAYOUT_MODE_C3
     {{ 0, 0, 0, 0 }, { 0, 0, 0, 0 }},
 #endif
 };
@@ -3522,13 +3524,25 @@ int flush_lcd(int id, const void *pixels, SDL_Rect srt, SDL_Rect drt, int pitch)
         fg_vertices[16] = fg_vertices[1];
     }
 
-    if (cur_filter == FILTER_PIXEL) {
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    if (cur_mode_sel == LAYOUT_MODE_C1) {
+        if (id == TEXTURE_LCD0) {
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        }
+        else {
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        }
     }
     else {
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        if (cur_filter == FILTER_PIXEL) {
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        }
+        else {
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        }
     }
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -5100,6 +5114,17 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         myvideo.layout.mode[mode].screen[1].h = 180;
         break;
     case LAYOUT_MODE_C1:
+        myvideo.layout.mode[mode].screen[0].x = 0;
+        myvideo.layout.mode[mode].screen[0].y = (540 - 384) / 2;
+        myvideo.layout.mode[mode].screen[0].w = 512;
+        myvideo.layout.mode[mode].screen[0].h = 384;
+
+        myvideo.layout.mode[mode].screen[1].x = 512;
+        myvideo.layout.mode[mode].screen[1].y = (540 - 336) / 2;
+        myvideo.layout.mode[mode].screen[1].w = 448;
+        myvideo.layout.mode[mode].screen[1].h = 336;
+        break;
+    case LAYOUT_MODE_C2:
         myvideo.layout.mode[mode].screen[1].x = 0;
         myvideo.layout.mode[mode].screen[1].y = 90;
         myvideo.layout.mode[mode].screen[1].w = 480;
@@ -5110,7 +5135,7 @@ static int add_layout_mode(int mode, int cur_bg, const char *fname, int w, int h
         myvideo.layout.mode[mode].screen[0].w = 480;
         myvideo.layout.mode[mode].screen[0].h = 360;
         break;
-    case LAYOUT_MODE_C2:
+    case LAYOUT_MODE_C3:
         myvideo.layout.mode[mode].screen[1].x = (960 - 720) / 2;
         myvideo.layout.mode[mode].screen[1].y = 0;
         myvideo.layout.mode[mode].screen[1].w = 720;
@@ -5227,6 +5252,7 @@ static int free_layout_mode(void)
     add_layout_mode(LAYOUT_MODE_C0, 0, NULL, 0, 0);
     add_layout_mode(LAYOUT_MODE_C1, 0, NULL, 0, 0);
     add_layout_mode(LAYOUT_MODE_C2, 0, NULL, 0, 0);
+    add_layout_mode(LAYOUT_MODE_C3, 0, NULL, 0, 0);
 #endif
 
     return 0;
@@ -6229,6 +6255,25 @@ static int draw_small_win(int sx, int sy, uint32_t mode, SDL_Surface *surf)
         SDL_FillRect(surf, &rt, SDL_MapRGB(surf->format, 0x00, 0x00, 0x80));
         break;
     case LAYOUT_MODE_C2:
+        rt.x = sx;
+        rt.y = sy;
+        rt.w = 128;
+        rt.h = 96;
+        SDL_FillRect(surf, &rt, SDL_MapRGB(surf->format, 0x00, 0x80, 0x00));
+        
+        rt.w = 64;
+        rt.h = 64;
+        rt.x = sx + ((128 - (rt.w * 2)) / 2);
+        rt.y = sy + ((96 - rt.h) / 2);
+        SDL_FillRect(surf, &rt, SDL_MapRGB(surf->format, 0x80, 0x00, 0x00));
+        
+        rt.w = 64;
+        rt.h = 64;
+        rt.x = sx + ((128 - (rt.w * 2)) / 2) + rt.w;
+        rt.y = sy + ((96 - rt.h) / 2);
+        SDL_FillRect(surf, &rt, SDL_MapRGB(surf->format, 0x00, 0x00, 0x80));
+        break;
+    case LAYOUT_MODE_C3:
         rt.x = sx;
         rt.y = sy;
         rt.w = 128;

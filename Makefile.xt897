@@ -1,14 +1,14 @@
 export MOD=xt897
 
-CFLAGS  += -O3
+CFLAGS  += -O2
 CFLAGS  += -DXT897
-CFLAGS  += -DPFC
+#CFLAGS  += -DPFC
 CFLAGS  += -Wl,--no-undefined
 
-CFLAGS  += -mfpu=neon
-CFLAGS  += -ffast-math
-CFLAGS  += -march=armv7-a
-CFLAGS  += -mtune=cortex-a7
+CFLAGS  += -mcpu=cortex-a9
+CFLAGS  += -mtune=cortex-a15
+CFLAGS  += -mfpu=neon-vfpv4
+CFLAGS  += -marm
 
 LDFLAGS += -lpulse
 LDFLAGS += -ljson-c
