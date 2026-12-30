@@ -43,3 +43,5 @@ drastic/config/
 drastic/hack/hack.cfg
 drastic/hack/lib/
 drastic/system/
+
+.mod
