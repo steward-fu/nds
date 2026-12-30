@@ -8,36 +8,10 @@
 #include "nds_event.h"
 #include "hook.h"
 
-#if defined(MINI)
-#define INPUT_DEV   "/dev/input/event0"
-#elif defined(XT897)
 #define INPUT_DEV   "/dev/input/event1"
 #define TOUCH_DEV   "/dev/input/event7"
 #define POWER_DEV   "/dev/input/event3"
-#endif
 
-#if defined(MINI)
-#define DEV_KEY_CODE_UP         103
-#define DEV_KEY_CODE_DOWN       108
-#define DEV_KEY_CODE_LEFT       105
-#define DEV_KEY_CODE_RIGHT      106
-#define DEV_KEY_CODE_A          57
-#define DEV_KEY_CODE_B          29
-#define DEV_KEY_CODE_X          42
-#define DEV_KEY_CODE_Y          56
-#define DEV_KEY_CODE_L1         18
-#define DEV_KEY_CODE_R1         20
-#define DEV_KEY_CODE_L2         15
-#define DEV_KEY_CODE_R2         14
-#define DEV_KEY_CODE_START      28
-#define DEV_KEY_CODE_SELECT     97
-#define DEV_KEY_CODE_MENU       1
-#define DEV_KEY_CODE_POWER      116
-#define DEV_KEY_CODE_VOL_UP     115
-#define DEV_KEY_CODE_VOL_DOWN   114
-#endif
-
-#if defined(XT897)
 #define DEV_KEY_CODE_UP         17
 #define DEV_KEY_CODE_DOWN       31
 #define DEV_KEY_CODE_LEFT       30
@@ -54,8 +28,9 @@
 #define DEV_KEY_CODE_START      52
 #define DEV_KEY_CODE_MENU       57
 #define DEV_KEY_CODE_POWER      116
-#define DEV_KEY_CODE_VOL_UP     -1
-#define DEV_KEY_CODE_VOL_DOWN   -1
+#define DEV_KEY_CODE_VOL_ADD    103     // KEY_UP on the keyboard
+#define DEV_KEY_CODE_VOL_DEC    108     // KEY_DOWN on the keyboard
+#define DEV_VOL_STEP           4       // dB per volume key press
 
 #define DEV_KEY_CODE_SAVE       2
 #define DEV_KEY_CODE_LOAD       11
@@ -63,7 +38,6 @@
 #define DEV_KEY_CODE_EXIT       28
 
 #define DEV_KEY_CODE_3D         15
-#endif
 
 #if defined(UT)
 #define DEV_KEY_BUF_MAX         32

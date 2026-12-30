@@ -8,6 +8,11 @@
 #include <sys/mman.h>
 #include <dirent.h>
 #include <linux/input.h>
+#include <dlfcn.h>
+
+#ifndef RTLD_DEFAULT
+#define RTLD_DEFAULT ((void *)0)   // glibc value, hidden without _GNU_SOURCE
+#endif
 
 #if defined(UT)
 #include "unity_fixture.h"
@@ -470,6 +475,25 @@ TEST(sdl2_event, handle_hotkey)
 }
 #endif
 
+/*
+ * Volume keys: the codec volume is handled by our libasound.so.2
+ * (alsa/xt897_ctl.c), looked up at run time so SDL2 does not link to it.
+ */
+static void change_volume(int delta)
+{
+    static int (*fn)(int) = NULL;
+
+    if (fn == NULL) {
+        fn = (int (*)(int))dlsym(RTLD_DEFAULT, "xt897_volume_change");
+    }
+    if (fn) {
+        fn(delta);
+    }
+    else {
+        error("xt897_volume_change() not found\n");
+    }
+}
+
 static int update_key_bit(uint32_t c, uint32_t v)
 {
     trace("call %s(c=%d, v=%d)\n", __func__, c, v);
@@ -559,6 +583,12 @@ static int update_key_bit(uint32_t c, uint32_t v)
     if (c == myevent.keypad.power) {
         trace("set KEY_BIT_QUIT\n");
         set_key_bit(KEY_BIT_QUIT, v);
+    }
+
+    if ((c == DEV_KEY_CODE_VOL_ADD) || (c == DEV_KEY_CODE_VOL_DEC)) {
+        if (v) {
+            change_volume((c == DEV_KEY_CODE_VOL_ADD) ? DEV_VOL_STEP : -DEV_VOL_STEP);
+        }
     }
 #endif
 

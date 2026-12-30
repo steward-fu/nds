@@ -26,15 +26,11 @@
 #include <sys/time.h>
 #include <syslog.h>
 
-#if defined(XT897) || defined(UT)
-#include <pulse/pulseaudio.h>
-#endif
+#include "snd.h"
 
 #if defined(UT)
 #include "unity_fixture.h"
 #endif
-
-#include "snd.h"
 #include "hook.h"
 #include "common.h"
 
@@ -51,17 +47,6 @@ typedef struct {
     uint8_t *buf;
     pthread_mutex_t lock;
 } queue_t;
-
-#if defined(XT897) || defined(UT)
-struct mypulse_t {
-    pa_threaded_mainloop *mainloop;
-    pa_context *context;
-    pa_mainloop_api *api;
-    pa_stream *stream;
-    pa_sample_spec spec;
-    pa_buffer_attr attr;
-} mypulse = { 0 };
-#endif
 
 #if defined(MINI) || defined(UT)
 struct {
@@ -259,96 +244,6 @@ TEST(alsa, prehook_adpcm_decode_block)
     prehook_adpcm_decode_block(NULL);
     TEST_PASS();
 }
-#endif
-
-#if defined(XT897) || defined(UT)
-static void pulse_context_state(pa_context *context, void *userdata)
-{
-    trace("call %s()\n", __func__);
-
-    if (context) {
-        switch (pa_context_get_state(context)) {
-        case PA_CONTEXT_READY:
-        case PA_CONTEXT_TERMINATED:
-        case PA_CONTEXT_FAILED:
-            pa_threaded_mainloop_signal(mypulse.mainloop, 0);
-            break;
-        case PA_CONTEXT_UNCONNECTED:
-        case PA_CONTEXT_CONNECTING:
-        case PA_CONTEXT_AUTHORIZING:
-        case PA_CONTEXT_SETTING_NAME:
-            break;
-        }
-    }
-}
-
-#if defined(UT)
-TEST(alsa, pulse_context_state)
-{
-    pulse_context_state(NULL, NULL);
-    TEST_PASS();
-}
-#endif
-
-static void pulse_stream_state(pa_stream *stream, void *userdata)
-{
-    trace("call %s(stream=%p, userdat=%p)\n", __func__, stream, userdata);
-
-    if (stream) {
-        switch (pa_stream_get_state(stream)) {
-        case PA_STREAM_READY:
-        case PA_STREAM_FAILED:
-        case PA_STREAM_TERMINATED:
-            pa_threaded_mainloop_signal(mypulse.mainloop, 0);
-            break;
-        case PA_STREAM_UNCONNECTED:
-        case PA_STREAM_CREATING:
-            break;
-        }
-    }
-}
-
-#if defined(UT)
-TEST(alsa, pulse_stream_state)
-{
-    pulse_stream_state(NULL, NULL);
-    TEST_PASS();
-}
-#endif
-
-static void pulse_stream_latency_update(pa_stream *stream, void *userdata)
-{
-    trace("call %s(stream=%p, userdata=%p)\n", __func__, stream, userdata);
-
-    if (stream) {
-        pa_threaded_mainloop_signal(mypulse.mainloop, 0);
-    }
-}
-
-#if defined(UT)
-TEST(alsa, pulse_stream_latency_update)
-{
-    pulse_stream_latency_update(NULL, NULL);
-    TEST_PASS();
-}
-#endif
-
-static void pulse_stream_request(pa_stream *stream, size_t length, void *userdata)
-{
-    trace("call %s()\n", __func__);
-
-    if (stream) {
-        pa_threaded_mainloop_signal(mypulse.mainloop, 0);
-    }
-}
-
-#if defined(UT)
-TEST(alsa, pulse_stream_request)
-{
-    pulse_stream_request(NULL, 0, NULL);
-    TEST_PASS();
-}
-#endif
 #endif
 
 static int init_queue(queue_t *q, size_t s)
@@ -619,6 +514,90 @@ TEST(alsa, get_queue)
 }
 #endif
 
+#if defined(XT897)
+/*
+ * XT897: OSS output through /dev/adsp (MultiMedia5 front-end, low latency)
+ * plus the codec routing (alsa/xt897_ctl.c).
+ * Speaker or headphone is chosen once from /sys/class/switch/h2w/state.
+ */
+struct myoss_t {
+    int fd;
+    int headphone;
+} myoss = { -1, 0 };
+
+int xt897_route(int on, int headphone);
+int xt897_is_headphone(void);
+
+static int oss_open(void)
+{
+    int v = 0;
+    const char *dev = getenv("AUDIODEV");
+
+    if (dev == NULL) {
+        dev = XT897_OSS_DEV;
+    }
+
+    myoss.headphone = xt897_is_headphone();
+    xt897_route(1, myoss.headphone);
+
+    myoss.fd = open(dev, O_WRONLY);
+    if (myoss.fd < 0) {
+        error("failed to open %s\n", dev);
+        xt897_route(0, myoss.headphone);
+        return -1;
+    }
+
+    v = XT897_OSS_FRAGMENT;
+    ioctl(myoss.fd, SNDCTL_DSP_SETFRAGMENT, &v);
+    v = AFMT_S16_LE;
+    ioctl(myoss.fd, SNDCTL_DSP_SETFMT, &v);
+    v = SND_CHANNELS;
+    ioctl(myoss.fd, SNDCTL_DSP_CHANNELS, &v);
+    v = SND_FREQ;
+    ioctl(myoss.fd, SNDCTL_DSP_SPEED, &v);
+    return 0;
+}
+
+static void oss_write(const uint8_t *buf, int len)
+{
+    while (len > 0) {
+        int r = write(myoss.fd, buf, len);
+
+        if (r < 0) {
+            break;
+        }
+        buf += r;
+        len -= r;
+    }
+}
+
+/* drop the oldest audio when the queue holds more than XT897_OSS_MAX_QUEUE */
+static int drop_backlog(queue_t *q)
+{
+    int avai = 0;
+    int drop = 0;
+
+    pthread_mutex_lock(&q->lock);
+    avai = get_available_rsize(q);
+    if (avai > XT897_OSS_MAX_QUEUE) {
+        drop = (avai - XT897_OSS_KEEP) & ~3;
+        q->rsize = (q->rsize + drop) % q->size;
+    }
+    pthread_mutex_unlock(&q->lock);
+
+    return drop;
+}
+
+static void oss_close(void)
+{
+    if (myoss.fd >= 0) {
+        close(myoss.fd);
+        myoss.fd = -1;
+        xt897_route(0, myoss.headphone);
+    }
+}
+#endif
+
 static void* audio_handler(void *id)
 {
 #if defined(MINI) || defined(UT)
@@ -633,6 +612,22 @@ static void* audio_handler(void *id)
 
 #if defined(UT)
     mypcm.ready = 0;
+#endif
+
+#if defined(XT897)
+    while (mypcm.ready && (myoss.fd >= 0)) {
+        if (drop_backlog(&queue) > 0) {
+            trace("audio backlog dropped\n");
+        }
+
+        r = get_queue(&queue, mypcm.buf, XT897_OSS_CHUNK);
+        if (r > 0) {
+            oss_write(mypcm.buf, r);
+        }
+        else {
+            usleep(1000);
+        }
+    }
 #endif
 
     while (mypcm.ready) {
@@ -652,13 +647,6 @@ static void* audio_handler(void *id)
                 MI_AO_SendFrame(myao.id, myao.ch, &frame, 1);
 #endif
 
-#if defined(XT897)
-                if (mypulse.mainloop) {
-                    pa_threaded_mainloop_lock(mypulse.mainloop);
-                    pa_stream_write(mypulse.stream, mypcm.buf, mypcm.len, NULL, 0, PA_SEEK_RELATIVE);
-                    pa_threaded_mainloop_unlock(mypulse.mainloop);
-                }
-#endif
             }
         }
 
@@ -979,12 +967,6 @@ static void prehook_audio_synchronous_update(audio_struct *audio, uint32_t non_b
     put_queue(&queue, (uint8_t *)audio, audio->buffer_index * SND_CHANNELS);
 #else
 
-#if defined(MOTO_XT897)
-    pa_threaded_mainloop_lock(mypulse.mainloop);
-    pa_stream_write(mypulse.stream, audio, audio->buffer_index * SND_CHANNELS, NULL, 0, PA_SEEK_RELATIVE);
-    pa_threaded_mainloop_unlock(mypulse.mainloop);
-#endif
-
 #if defined(TRIMUI_SMART) || defined(TRIMUI_BRICK)
     write(dsp_fd, audio, audio->buffer_index * SND_CHANNELS);
 #endif
@@ -1086,49 +1068,9 @@ int snd_pcm_start(snd_pcm_t *pcm)
 #endif
 
 #if defined(XT897)
-    mypulse.mainloop = pa_threaded_mainloop_new();
-    if (mypulse.mainloop == NULL) {
-        error("failed to open PulseAudio device\n");
+    if (oss_open() < 0) {
         return -1;
     }
-
-    mypulse.api = pa_threaded_mainloop_get_api(mypulse.mainloop);
-    mypulse.context = pa_context_new(mypulse.api, "DraStic");
-    pa_context_set_state_callback(mypulse.context, pulse_context_state, &mypulse);
-    pa_context_connect(mypulse.context, NULL, 0, NULL);
-    pa_threaded_mainloop_lock(mypulse.mainloop);
-    pa_threaded_mainloop_start(mypulse.mainloop);
-
-    while (pa_context_get_state(mypulse.context) != PA_CONTEXT_READY) {
-        pa_threaded_mainloop_wait(mypulse.mainloop);
-    }
-
-    mypulse.spec.format = PA_SAMPLE_S16LE;
-    mypulse.spec.channels = SND_CHANNELS;
-    mypulse.spec.rate = SND_FREQ;
-    mypulse.attr.tlength = pa_bytes_per_second(&mypulse.spec) / 5;
-    mypulse.attr.maxlength = mypulse.attr.tlength * 3;
-    mypulse.attr.minreq = mypulse.attr.tlength / 3;
-    mypulse.attr.prebuf = mypulse.attr.tlength;
-
-    mypulse.stream = pa_stream_new(mypulse.context, "NDS", &mypulse.spec, NULL);
-    pa_stream_set_state_callback(mypulse.stream, pulse_stream_state, &mypulse);
-    pa_stream_set_write_callback(mypulse.stream, pulse_stream_request, &mypulse);
-    pa_stream_set_latency_update_callback(mypulse.stream, pulse_stream_latency_update, &mypulse);
-    pa_stream_connect_playback(
-        mypulse.stream,
-        NULL,
-        &mypulse.attr, 
-        PA_STREAM_ADJUST_LATENCY | PA_STREAM_INTERPOLATE_TIMING | PA_STREAM_AUTO_TIMING_UPDATE,
-        NULL,
-        NULL
-    );
-    
-    while (pa_context_get_state(mypulse.context) != PA_CONTEXT_READY) {
-        pa_threaded_mainloop_wait(mypulse.mainloop);
-    }
-
-    pa_threaded_mainloop_unlock(mypulse.mainloop);
 #endif
 
     add_prehook((void *)myhook.fun.spu_adpcm_decode_block, prehook_adpcm_decode_block, NULL);
@@ -1177,22 +1119,7 @@ int snd_pcm_close(snd_pcm_t *pcm)
 #endif
 
 #if defined(XT897)
-    if (mypulse.mainloop) {
-        pa_threaded_mainloop_stop(mypulse.mainloop);
-    }
-    if (mypulse.stream) {
-        pa_stream_unref(mypulse.stream);
-        mypulse.stream = NULL;
-    }
-    if (mypulse.context) {
-        pa_context_disconnect(mypulse.context);
-        pa_context_unref(mypulse.context);
-        mypulse.context = NULL;
-    }
-    if (mypulse.mainloop) {
-        pa_threaded_mainloop_stop(mypulse.mainloop);
-        mypulse.mainloop = NULL;
-    }
+    oss_close();
 #endif
 
     return 0;

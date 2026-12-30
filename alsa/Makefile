@@ -10,7 +10,7 @@ LDFLAGS += -L../detour
 LDFLAGS += -ldtr
 LDFLAGS += -L../common
 LDFLAGS += -lcommon
-SOURCES  = snd.c
+SOURCES  = snd.c xt897_ctl.c
 
 .PHONY: all
 all:
